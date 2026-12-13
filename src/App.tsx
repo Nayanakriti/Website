@@ -44,7 +44,7 @@ import {
   type OrderStatus,
   type Product,
 } from './catalog';
-import { createShopifyCheckout, fetchShopifyProducts, shopifyConfigured } from './shopify';
+import { createShopifyCheckout, fetchShopifyProducts, shopifyConfigured, shopifyCustomerSignup, shopifyCustomerLogin, shopifyCustomerLogout } from './shopify';
 
 const categories = ['All pieces', 'Earrings', 'Necklaces', 'Sets', 'Bangles', 'Rings'];
 
@@ -65,7 +65,16 @@ function App() {
       return false;
     }
   });
-  const [currentCustomer, setCurrentCustomer] = useState<Customer | null>(() => loadCustomer());
+  const [currentCustomer, setCurrentCustomer] = useState<Customer | null>(() => {
+    if (shopifyConfigured) {
+      try {
+        return sessionStorage.getItem('nayanakriti.customer.token') ? { id: 'shopify-customer', email: '', name: 'Customer', createdAt: new Date().toISOString() } : null;
+      } catch {
+        return null;
+      }
+    }
+    return loadCustomer();
+  });
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [toast, setToast] = useState('');
 
@@ -160,7 +169,17 @@ function App() {
     announce('Admin studio locked.');
   };
 
-  const customerLogin = (email: string, name: string) => {
+  const customerLogin = async (email: string, name: string, password: string) => {
+    if (shopifyConfigured) {
+      try {
+        await shopifyCustomerLogin(email, password);
+        setCurrentCustomer({ id: 'shopify-customer', email: email.toLowerCase().trim(), name: name.trim(), createdAt: new Date().toISOString() });
+        announce(`Welcome back, ${name.trim()}.`);
+      } catch (error) {
+        announce(error instanceof Error ? error.message : 'Could not sign in.');
+      }
+      return;
+    }
     const customer: Customer = {
       id: `customer-${Date.now()}`,
       email: email.toLowerCase().trim(),
@@ -172,9 +191,37 @@ function App() {
     announce(`Welcome back, ${customer.name}.`);
   };
 
-  const customerLogout = () => {
+  const customerSignup = async (email: string, name: string, password: string) => {
+    if (shopifyConfigured) {
+      try {
+        await shopifyCustomerSignup(email, password, name.trim(), '');
+        await shopifyCustomerLogin(email, password);
+        setCurrentCustomer({ id: 'shopify-customer', email: email.toLowerCase().trim(), name: name.trim(), createdAt: new Date().toISOString() });
+        announce(`Account created for ${name.trim()}.`);
+      } catch (error) {
+        announce(error instanceof Error ? error.message : 'Could not create account.');
+      }
+      return;
+    }
+    // Preview mode: just create a local customer record
+    const customer: Customer = {
+      id: `customer-${Date.now()}`,
+      email: email.toLowerCase().trim(),
+      name: name.trim(),
+      createdAt: new Date().toISOString(),
+    };
+    setCurrentCustomer(customer);
+    saveCustomer(customer);
+    announce(`Preview account created for ${customer.name}.`);
+  };
+
+  const customerLogout = async () => {
+    if (shopifyConfigured) {
+      await shopifyCustomerLogout();
+    } else {
+      clearCustomer();
+    }
     setCurrentCustomer(null);
-    clearCustomer();
     announce('You are signed out.');
   };
 
@@ -206,7 +253,7 @@ function App() {
   };
 
   const isPolicy = ['/privacy', '/terms', '/shipping-returns'].includes(location.pathname);
-  const sharedProps = { products, cart, wishlist, addToCart, updateCart, toggleWishlist, setProducts, saveProduct, deleteProduct, login, logout, isAuthenticated, currentCustomer, customerLogin, customerLogout };
+  const sharedProps = { products, cart, wishlist, addToCart, updateCart, toggleWishlist, setProducts, saveProduct, deleteProduct, login, logout, isAuthenticated, currentCustomer, customerLogin, customerSignup, customerLogout };
 
   return (
     <>
@@ -250,17 +297,19 @@ type SharedProps = {
   logout: () => void;
   isAuthenticated: boolean;
   currentCustomer: Customer | null;
-  customerLogin: (email: string, name: string) => void;
+  customerLogin: (email: string, name: string, password: string) => void;
+  customerSignup: (email: string, name: string, password: string) => void;
   customerLogout: () => void;
 };
 
-function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopifyStatus, shopifyError, openCart, openProduct, currentCustomer, customerLogin, customerLogout }: SharedProps & {
+function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopifyStatus, shopifyError, openCart, openProduct, currentCustomer, customerLogin, customerSignup, customerLogout }: SharedProps & {
   shopifyStatus: 'preview' | 'loading' | 'ready' | 'error';
   shopifyError: string;
   openCart: () => void;
   openProduct: (product: Product) => void;
   currentCustomer: Customer | null;
-  customerLogin: (email: string, name: string) => void;
+  customerLogin: (email: string, name: string, password: string) => void;
+  customerSignup: (email: string, name: string, password: string) => void;
   customerLogout: () => void;
 }) {
   const [searchOpen, setSearchOpen] = useState(false);
@@ -348,7 +397,7 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopi
         <section className="studio-note"><Sparkles size={17} /><span>A new chapter in adornment is nearly here.</span><a href="#shop">Stay close <ArrowRight size={14} /></a></section>
       </main>
       <Footer live={shopifyStatus === 'ready'} />
-      {customerDialogOpen && <CustomerDialog onLogin={(email, name) => { customerLogin(email, name); setCustomerDialogOpen(false); }} onClose={() => setCustomerDialogOpen(false)} />}
+      {customerDialogOpen && <CustomerDialog onLogin={(email, name, password) => { customerLogin(email, name, password); setCustomerDialogOpen(false); }} onSignup={(email, name, password) => { customerSignup(email, name, password); setCustomerDialogOpen(false); }} onClose={() => setCustomerDialogOpen(false)} />}
     </div>
   );
 }
@@ -469,19 +518,26 @@ function LoginPage({ onLogin, onBack }: { onLogin: (password: string) => void; o
   );
 }
 
-function CustomerDialog({ onLogin, onClose }: { onLogin: (email: string, name: string) => void; onClose: () => void }) {
+function CustomerDialog({ onLogin, onSignup, onClose }: { onLogin: (email: string, name: string, password: string) => void; onSignup: (email: string, name: string, password: string) => void; onClose: () => void }) {
+  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState(false);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!email.includes('@')) { setError(true); return; }
     if (!name.trim()) { setError(true); return; }
-    onLogin(email, name);
+    if (!password || password.length < 6) { setError(true); return; }
+    if (mode === 'signup') {
+      onSignup(email, name, password);
+    } else {
+      onLogin(email, name, password);
+    }
     setError(false);
   };
   return (
-    <div className="modal-backdrop" role="presentation" onClick={onClose}><section className="product-dialog" role="dialog" aria-modal="true" aria-label="Customer sign in" onClick={(event) => event.stopPropagation()}><button className="icon-button dialog-close" type="button" aria-label="Close" onClick={onClose}><X size={20} /></button><div className="dialog-info"><h2>Sign in</h2><p>Enter your email and name to continue as a customer.</p><form onSubmit={submit}><label className="form-field">Email address<input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" /></label><label className="form-field">Name<input type="text" required value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" /></label><p className="dialog-description" style={{ color: error ? '#b91c1c' : 'inherit', marginTop: '0.5rem' }}>{error ? 'Please enter a valid email and name.' : ''}</p><div className="dialog-actions"><button className="button button-outline" type="button" onClick={onClose}>Cancel</button><button className="button button-dark" type="submit">Continue <ArrowRight size={15} /></button></div></form></div></section></div>
+    <div className="modal-backdrop" role="presentation" onClick={onClose}><section className="product-dialog" role="dialog" aria-modal="true" aria-label="Customer account" onClick={(event) => event.stopPropagation()}><button className="icon-button dialog-close" type="button" aria-label="Close" onClick={onClose}><X size={20} /></button><div className="dialog-info"><h2>{mode === 'signup' ? 'Create account' : 'Sign in'}</h2><p>{mode === 'signup' ? 'Join Nayanakriti to save your details and track orders.' : 'Enter your email, name, and password to access your account.'}</p><form onSubmit={submit}><label className="form-field">Email address<input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" /></label><label className="form-field">Name<input type="text" required value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" /></label><label className="form-field">Password<input type="password" required value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === 'signup' ? 'Create a password (6+ characters)' : 'Your password'} /></label><p className="dialog-description" style={{ color: error ? '#b91c1c' : 'inherit', marginTop: '0.5rem' }}>{error ? 'Please fill in all fields correctly.' : ''}</p><div className="dialog-actions"><button className="button button-outline" type="button" onClick={onClose}>Cancel</button><button className="button button-dark" type="submit">{mode === 'signup' ? 'Create account' : 'Sign in'} <ArrowRight size={15} /></button></div><p style={{ marginTop: '1rem', fontSize: '0.875rem', color: '#666' }}>{mode === 'signup' ? 'Already have an account? ' : "Don't have an account? "}<button type="button" onClick={() => setMode(mode === 'signup' ? 'signin' : 'signup')} style={{ background: 'none', border: 'none', color: '#b8802a', cursor: 'pointer', fontWeight: '600', padding: 0 }}>{mode === 'signup' ? 'Sign in' : 'Create account'}</button></p></form></div></section></div>
   );
 }
 

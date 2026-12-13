@@ -180,3 +180,128 @@ export async function createShopifyCheckout(lines: Array<{ merchandiseId: string
   return result.cart.checkoutUrl;
 }
 
+/* ---------- Customer authentication ---------- */
+
+const customerCreateMutation = `
+  mutation CustomerCreate($input: CustomerCreateInput!) {
+    customerCreate(input: $input) {
+      customer { id email firstName lastName }
+      customerUserErrors { code field message }
+    }
+  }
+`;
+
+const customerAccessTokenCreateMutation = `
+  mutation CustomerAccessTokenCreate($input: CustomerAccessTokenCreateInput!) {
+    customerAccessTokenCreate(input: $input) {
+      customerAccessToken { accessToken expiresAt }
+      customerUserErrors { code field message }
+    }
+  }
+`;
+
+const customerAccessTokenDeleteMutation = `
+  mutation CustomerAccessTokenDelete($customerAccessTokenId: ID!) {
+    customerAccessTokenDelete(customerAccessTokenId: $customerAccessTokenId) {
+      deletedUserErrors { code field message }
+    }
+  }
+`;
+
+const customerRecoverMutation = `
+  mutation CustomerRecover($email: String!) {
+    customerRecover(email: $email) {
+      customerUserErrors { code field message }
+    }
+  }
+`;
+
+export type ShopifyCustomer = {
+  id: string;
+  email: string;
+  firstName?: string | null;
+  lastName?: string | null;
+};
+
+export async function shopifyCustomerSignup(email: string, password: string, firstName = '', lastName = ''): Promise<ShopifyCustomer> {
+  const data = await storefrontRequest<{
+    customerCreate: {
+      customer: { id: string; email: string; firstName: string | null; lastName: string | null } | null;
+      customerUserErrors: Array<{ code: string | null; field: string[] | null; message: string }>;
+    };
+  }>(customerCreateMutation, { input: { email, password, firstName, lastName } });
+
+  const result = data.customerCreate;
+  if (result.customerUserErrors.length) {
+    throw new Error(result.customerUserErrors.map((e) => e.message).join(' '));
+  }
+  if (!result.customer) {
+    throw new Error('Shopify did not return a customer.');
+  }
+  return {
+    id: result.customer.id,
+    email: result.customer.email,
+    firstName: result.customer.firstName ?? undefined,
+    lastName: result.customer.lastName ?? undefined,
+  };
+}
+
+export async function shopifyCustomerLogin(email: string, password: string): Promise<string> {
+  const data = await storefrontRequest<{
+    customerAccessTokenCreate: {
+      customerAccessToken: { accessToken: string; expiresAt: string } | null;
+      customerUserErrors: Array<{ code: string | null; field: string[] | null; message: string }>;
+    };
+  }>(customerAccessTokenCreateMutation, { input: { email, password } });
+
+  const result = data.customerAccessTokenCreate;
+  if (result.customerUserErrors.length) {
+    throw new Error(result.customerUserErrors.map((e) => e.message).join(' '));
+  }
+  if (!result.customerAccessToken?.accessToken) {
+    throw new Error('Shopify did not return an access token.');
+  }
+  try {
+    sessionStorage.setItem('nayanakriti.customer.token', result.customerAccessToken.accessToken);
+  } catch {}
+  return result.customerAccessToken.accessToken;
+}
+
+export async function shopifyCustomerLogout(): Promise<void> {
+  const token = getCustomerAccessToken();
+  if (token) {
+    try {
+      await storefrontRequest<{
+        customerAccessTokenDelete: {
+          deletedUserErrors: Array<{ code: string | null; field: string[] | null; message: string }>;
+        };
+      }>(customerAccessTokenDeleteMutation, { customerAccessTokenId: token });
+    } catch {
+      // Ignore errors on logout — clear local state regardless
+    }
+  }
+  try {
+    sessionStorage.removeItem('nayanakriti.customer.token');
+  } catch {}
+}
+
+export function getCustomerAccessToken(): string | null {
+  try {
+    return sessionStorage.getItem('nayanakriti.customer.token');
+  } catch {
+    return null;
+  }
+}
+
+export async function shopifyCustomerRecover(email: string): Promise<void> {
+  const data = await storefrontRequest<{
+    customerRecover: {
+      customerUserErrors: Array<{ code: string | null; field: string[] | null; message: string }>;
+    };
+  }>(customerRecoverMutation, { email });
+
+  if (data.customerRecover.customerUserErrors.length) {
+    throw new Error(data.customerRecover.customerUserErrors.map((e) => e.message).join(' '));
+  }
+}
+

@@ -1,0 +1,356 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import {
+  ArrowDownRight,
+  ArrowRight,
+  Check,
+  ChevronDown,
+  CircleHelp,
+  Gem,
+  Heart,
+  ImagePlus,
+  Instagram,
+  Minus,
+  Package,
+  Play,
+  Plus,
+  Search,
+  Settings,
+  ShieldAlert,
+  ShoppingBag,
+  Sparkles,
+  Trash2,
+  Video,
+  X,
+} from 'lucide-react';
+import {
+  formatPrice,
+  loadCart,
+  loadProducts,
+  loadWishlist,
+  saveCart,
+  saveProducts,
+  saveWishlist,
+  type CartItem,
+  type MediaType,
+  type Product,
+} from './catalog';
+
+const categories = ['All pieces', 'Earrings', 'Necklaces', 'Sets', 'Bangles', 'Rings'];
+
+function App() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [products, setProducts] = useState<Product[]>(loadProducts);
+  const [cart, setCart] = useState<CartItem[]>(loadCart);
+  const [wishlist, setWishlist] = useState<string[]>(loadWishlist);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [toast, setToast] = useState('');
+
+  useEffect(() => saveProducts(products), [products]);
+  useEffect(() => saveCart(cart), [cart]);
+  useEffect(() => saveWishlist(wishlist), [wishlist]);
+
+  const announce = (message: string) => {
+    setToast(message);
+    window.setTimeout(() => setToast(''), 2600);
+  };
+
+  const addToCart = (product: Product, quantity = 1) => {
+    const current = cart.find((item) => item.productId === product.id)?.quantity ?? 0;
+    if (current >= product.inventory) {
+      announce('That is the full available quantity for this piece.');
+      return;
+    }
+    const nextQuantity = Math.min(current + quantity, product.inventory);
+    setCart((items) => items.some((item) => item.productId === product.id)
+      ? items.map((item) => item.productId === product.id ? { ...item, quantity: nextQuantity } : item)
+      : [...items, { productId: product.id, quantity: nextQuantity }]);
+    setCartOpen(true);
+  };
+
+  const updateCart = (productId: string, quantity: number) => {
+    const product = products.find((item) => item.id === productId);
+    setCart((items) => quantity < 1
+      ? items.filter((item) => item.productId !== productId)
+      : items.map((item) => item.productId === productId
+        ? { ...item, quantity: Math.min(quantity, product?.inventory ?? quantity) }
+        : item));
+  };
+
+  const toggleWishlist = (productId: string) => {
+    setWishlist((ids) => ids.includes(productId) ? ids.filter((id) => id !== productId) : [...ids, productId]);
+  };
+
+  const saveProduct = (product: Product) => {
+    setProducts((items) => items.some((item) => item.id === product.id)
+      ? items.map((item) => item.id === product.id ? product : item)
+      : [product, ...items]);
+    announce('Your catalogue has been updated on this device.');
+  };
+
+  const deleteProduct = (productId: string) => {
+    setProducts((items) => items.filter((item) => item.id !== productId));
+    setCart((items) => items.filter((item) => item.productId !== productId));
+    setWishlist((ids) => ids.filter((id) => id !== productId));
+    announce('Product removed from the preview catalogue.');
+  };
+
+  const isAdmin = location.pathname.startsWith('/admin');
+  const sharedProps = { products, cart, wishlist, addToCart, updateCart, toggleWishlist, setProducts, saveProduct, deleteProduct };
+
+  return (
+    <>
+      {isAdmin ? (
+        <AdminPage {...sharedProps} onBack={() => navigate('/')} announce={announce} />
+      ) : (
+        <Storefront {...sharedProps} openCart={() => setCartOpen(true)} openProduct={setSelectedProduct} />
+      )}
+      {cartOpen && <CartDrawer products={products} cart={cart} updateCart={updateCart} onClose={() => setCartOpen(false)} />}
+      {selectedProduct && (
+        <ProductDialog
+          product={selectedProduct}
+          isWishlisted={wishlist.includes(selectedProduct.id)}
+          onClose={() => setSelectedProduct(null)}
+          onAdd={() => { addToCart(selectedProduct); setSelectedProduct(null); }}
+          onWishlist={() => toggleWishlist(selectedProduct.id)}
+        />
+      )}
+      {toast && <div className="toast" role="status">{toast}</div>}
+    </>
+  );
+}
+
+type SharedProps = {
+  products: Product[];
+  cart: CartItem[];
+  wishlist: string[];
+  addToCart: (product: Product, quantity?: number) => void;
+  updateCart: (productId: string, quantity: number) => void;
+  toggleWishlist: (productId: string) => void;
+  setProducts: (products: Product[]) => void;
+  saveProduct: (product: Product) => void;
+  deleteProduct: (productId: string) => void;
+};
+
+function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, openCart, openProduct }: SharedProps & {
+  openCart: () => void;
+  openProduct: (product: Product) => void;
+}) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('All pieces');
+  const [sortBy, setSortBy] = useState('featured');
+  const [wishlistOnly, setWishlistOnly] = useState(false);
+  const published = products.filter((product) => product.published);
+  const visibleProducts = useMemo(() => {
+    const filtered = published.filter((product) => {
+      const matchesCategory = category === 'All pieces' || product.category === category;
+      const matchesQuery = `${product.name} ${product.category} ${product.material}`.toLowerCase().includes(query.toLowerCase());
+      const matchesWishlist = !wishlistOnly || wishlist.includes(product.id);
+      return matchesCategory && matchesQuery && matchesWishlist;
+    });
+    return [...filtered].sort((a, b) => {
+      if (sortBy === 'price-low') return a.price - b.price;
+      if (sortBy === 'price-high') return b.price - a.price;
+      if (sortBy === 'name') return a.name.localeCompare(b.name);
+      return Number(b.featured) - Number(a.featured);
+    });
+  }, [published, category, query, sortBy, wishlistOnly, wishlist]);
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const scrollToShop = () => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
+
+  return (
+    <div className="store-page">
+      <div className="announcement"><span>THE FIRST EDITION</span><i /> Thoughtful adornment, arriving soon <i /><span>MADE TO BE KEPT</span></div>
+      <header className="site-header">
+        <Link className="wordmark" to="/" aria-label="Nayanakriti home"><span>Nayanakriti</span><small>EVERY DESIGN HAS A STORY</small></Link>
+        <nav className="main-nav" aria-label="Main navigation"><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#story">Our story</a></nav>
+        <div className="header-actions">
+          <button className="icon-button" type="button" aria-label="Search products" onClick={() => setSearchOpen((open) => !open)}><Search size={19} /></button>
+          <button className={`icon-button wishlist-nav ${wishlistOnly ? 'is-active' : ''}`} type="button" aria-label="Show wishlist" onClick={() => { setWishlistOnly((value) => !value); scrollToShop(); }}><Heart size={19} /><span className="tiny-count">{wishlist.length}</span></button>
+          <button className="icon-button bag-button" type="button" aria-label={`Open bag, ${cartCount} items`} onClick={openCart}><ShoppingBag size={19} /><span className="tiny-count">{cartCount}</span></button>
+          <Link className="admin-link" to="/admin">Studio <ArrowDownRight size={14} /></Link>
+        </div>
+      </header>
+      {searchOpen && (
+        <div className="search-strip"><Search size={18} /><input autoFocus aria-label="Search jewellery" placeholder="Search jewellery, collections, materials..." value={query} onChange={(event) => setQuery(event.target.value)} />{query && <button className="icon-button" type="button" aria-label="Clear search" onClick={() => setQuery('')}><X size={17} /></button>}<button className="search-close" type="button" onClick={() => setSearchOpen(false)}>Close</button></div>
+      )}
+
+      <main>
+        <section className="hero-section">
+          <div className="hero-copy"><p className="eyebrow"><span className="eyebrow-line" /> THE OPENING COLLECTION · 2027</p><h1>Jewellery for<br />your <em>own</em> kind<br />of occasion.</h1><p className="hero-description">A little heirloom feeling, a little everyday ease. Meet thoughtful pieces made to become part of your story.</p><div className="hero-actions"><button className="button button-dark" type="button" onClick={scrollToShop}>Explore the edit <ArrowRight size={16} /></button><a className="text-link" href="#story">The Nayanakriti story <ArrowDownRight size={15} /></a></div><div className="hero-footnote"><span className="tiny-seal"><Gem size={16} /></span><span>IMAGINED IN INDIA<br /><b>WORN YOUR WAY</b></span></div></div>
+          <div className="hero-art-wrap"><div className="hero-art-frame"><img src="/Logo/logo_1.jpeg" alt="Nayanakriti's gold eye and jewellery brand emblem" /><span className="frame-number">01 / THE BEGINNING</span></div><div className="hero-note"><span>Every design<br />has a story.</span><ArrowDownRight size={18} /></div><span className="hero-side-label">BEAUTY · TRADITION · ELEGANCE</span></div>
+        </section>
+
+        <section className="category-section section-pad" id="collections">
+          <div className="section-heading"><div><p className="eyebrow">A PLACE FOR EVERY MOOD</p><h2>Find your <em>feeling.</em></h2></div><a className="text-link" href="#shop">All collections <ArrowRight size={15} /></a></div>
+          <div className="category-grid">
+            {[
+              { name: 'Earrings', note: 'Little statements', art: 'category-earrings', category: 'Earrings' },
+              { name: 'Necklaces', note: 'Close to the heart', art: 'category-necklaces', category: 'Necklaces' },
+              { name: 'Sets', note: 'A story in full', art: 'category-sets', category: 'Sets' },
+              { name: 'Bangles', note: 'Made to move', art: 'category-bangles', category: 'Bangles' },
+            ].map((item) => (
+              <button className="category-tile" type="button" key={item.name} onClick={() => { setCategory(item.category); document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }); }}>
+                <span className={`category-art ${item.art}`}><Gem size={25} strokeWidth={1.2} /><i /></span><span className="category-label"><b>{item.name}</b><small>{item.note}</small><ArrowRight size={14} /></span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="product-section section-pad" id="shop">
+          <div className="section-heading product-heading"><div><p className="eyebrow">THE FIRST EDITION</p><h2>New, with <em>meaning.</em></h2></div><p className="muted-copy">A small opening edit. More stories are on their way.</p></div>
+          <div className="shop-toolbar"><div className="category-tabs" role="tablist" aria-label="Filter by collection">{categories.map((item) => <button key={item} type="button" role="tab" aria-selected={category === item} className={category === item ? 'selected' : ''} onClick={() => { setCategory(item); setWishlistOnly(false); }}>{item}</button>)}</div><div className="shop-controls"><button className={`filter-button ${wishlistOnly ? 'selected' : ''}`} type="button" onClick={() => setWishlistOnly((value) => !value)}><Heart size={15} /> Saved <span>{wishlist.length}</span></button><label className="sort-select"><span>Sort</span><select aria-label="Sort products" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option></select><ChevronDown size={14} /></label></div></div>
+          {(query || wishlistOnly) && <div className="filter-summary">{wishlistOnly ? 'Showing your saved pieces' : `Results for “${query}”`}<button type="button" onClick={() => { setQuery(''); setWishlistOnly(false); }}>Clear <X size={13} /></button></div>}
+          <div className="product-grid">{visibleProducts.map((product, index) => <ProductCard key={product.id} product={product} index={index} isWishlisted={wishlist.includes(product.id)} onWishlist={() => toggleWishlist(product.id)} onOpen={() => openProduct(product)} onAdd={() => addToCart(product)} />)}</div>
+          {visibleProducts.length === 0 && <div className="empty-results"><Gem size={24} /><h3>No pieces found just yet.</h3><p>Try a different search or collection.</p><button className="button button-outline" type="button" onClick={() => { setQuery(''); setCategory('All pieces'); setWishlistOnly(false); }}>Clear filters</button></div>}
+          <div className="product-footnote"><span>{visibleProducts.length} pieces in this preview</span><span>All prices and stock are sample data</span></div>
+        </section>
+
+        <section className="editorial-section"><div className="editorial-intro"><p className="eyebrow">THE STORY, IN MOTION</p><h2>Made for the<br /><em>moments between.</em></h2><p>From the first getting-ready song to the last goodbye, these are the details that make a day yours.</p><a className="button button-light" href="#shop">Shop the story <ArrowRight size={16} /></a></div><div className="reel-grid">{[{ title: 'The finishing touch', type: 'A short film is on its way', art: 'reel-one' }, { title: 'In the details', type: 'A close-up is on its way', art: 'reel-two' }, { title: 'A little movement', type: 'A reel is on its way', art: 'reel-three' }].map((item) => <div className={`reel-card ${item.art}`} key={item.title}><div className="reel-icon"><Play size={16} fill="currentColor" /></div><div className="reel-caption"><span>{item.type}</span><b>{item.title}</b></div></div>)}</div><span className="editorial-watermark">N</span></section>
+
+        <section className="story-section section-pad" id="story"><div className="story-mark"><img src="/Logo/logo_1.jpeg" alt="Nayanakriti logo artwork" /></div><div className="story-copy"><p className="eyebrow">A NOTE FROM THE STUDIO</p><h2>Every design<br />has a <em>story.</em></h2><p>Nayanakriti begins with a simple thought: the pieces we choose should feel like us. Rooted in the beauty of Indian adornment and made for the way we live now, our first collection is taking shape one detail at a time.</p><p>We are preparing our opening edit for 2027. Until then, this is a little glimpse of what is to come.</p><a className="text-link" href="#shop">Discover the first edit <ArrowRight size={15} /></a></div></section>
+        <section className="studio-note"><Sparkles size={17} /><span>A new chapter in adornment is nearly here.</span><a href="#shop">Stay close <ArrowRight size={14} /></a></section>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+function ProductCard({ product, index, isWishlisted, onWishlist, onOpen, onAdd }: {
+  product: Product;
+  index: number;
+  isWishlisted: boolean;
+  onWishlist: () => void;
+  onOpen: () => void;
+  onAdd: () => void;
+}) {
+  const discount = product.compareAt > product.price ? Math.round((1 - product.price / product.compareAt) * 100) : 0;
+  return (
+    <article className="product-card" style={{ animationDelay: `${Math.min(index, 6) * 60}ms` }}>
+      <div className="product-media" onClick={onOpen} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') onOpen(); }} aria-label={`View ${product.name}`}>
+        <MediaPlaceholder product={product} />{discount > 0 && <span className="sale-tag">-{discount}%</span>}{product.inventory === 0 && <span className="sold-out-tag">SOLD OUT</span>}
+        <span className="media-kind">{product.mediaType === 'reel' ? <Play size={10} /> : product.mediaType === 'video' ? <Video size={10} /> : <ImagePlus size={10} />}{product.mediaType} preview</span>
+        <button className={`heart-button ${isWishlisted ? 'active' : ''}`} type="button" aria-label={isWishlisted ? `Remove ${product.name} from saved pieces` : `Save ${product.name}`} onClick={(event) => { event.stopPropagation(); onWishlist(); }}><Heart size={17} fill={isWishlisted ? 'currentColor' : 'none'} /></button>
+        <button className="quick-add" type="button" disabled={product.inventory === 0} onClick={(event) => { event.stopPropagation(); onAdd(); }}>{product.inventory === 0 ? 'Unavailable' : 'Add to bag'} <Plus size={14} /></button>
+      </div>
+      <div className="product-meta"><div><p className="product-category">{product.category}</p><button type="button" className="product-name" onClick={onOpen}>{product.name}</button></div><div className="price-stack"><b>{formatPrice(product.price)}</b>{product.compareAt > product.price && <del>{formatPrice(product.compareAt)}</del>}</div></div><p className="stock-line">{product.inventory > 0 ? `${product.inventory} in this preview` : 'Currently unavailable'}</p>
+    </article>
+  );
+}
+
+function MediaPlaceholder({ product, compact = false }: { product: Product; compact?: boolean }) {
+  if (product.mediaType !== 'photo' && product.mediaUrl) return <video className="media-video" src={product.mediaUrl} muted loop playsInline controls={compact} />;
+  if (product.imageUrl) return <img className="media-image" src={product.imageUrl} alt={product.name} loading="lazy" />;
+  return <div className={`jewel-art art-${product.art} ${compact ? 'compact' : ''}`}><div className="art-orbit orbit-a" /><div className="art-orbit orbit-b" /><div className="art-piece"><Gem size={compact ? 34 : 50} strokeWidth={1} /><Sparkles className="art-sparkle" size={17} /></div><span className="placeholder-caption">PRODUCT {product.mediaType.toUpperCase()} PLACEHOLDER</span></div>;
+}
+
+function ProductDialog({ product, isWishlisted, onClose, onAdd, onWishlist }: {
+  product: Product;
+  isWishlisted: boolean;
+  onClose: () => void;
+  onAdd: () => void;
+  onWishlist: () => void;
+}) {
+  return (
+    <div className="modal-backdrop" role="presentation" onClick={onClose}><section className="product-dialog" role="dialog" aria-modal="true" aria-label={product.name} onClick={(event) => event.stopPropagation()}>
+      <button className="icon-button dialog-close" type="button" aria-label="Close product details" onClick={onClose}><X size={20} /></button><div className="dialog-media"><MediaPlaceholder product={product} /></div>
+      <div className="dialog-info"><p className="eyebrow">{product.category} · OPENING EDIT</p><h2>{product.name}</h2><div className="dialog-price"><b>{formatPrice(product.price)}</b>{product.compareAt > product.price && <del>{formatPrice(product.compareAt)}</del>}</div><p className="dialog-description">{product.description}</p><p className="detail-label">DETAILS</p><p className="detail-value">{product.material}</p><p className="detail-value">Preview stock: {product.inventory} pieces</p><div className="dialog-actions"><button className="button button-dark" type="button" disabled={product.inventory === 0} onClick={onAdd}>{product.inventory === 0 ? 'Sold out' : 'Add to bag'} <ShoppingBag size={16} /></button><button className={`icon-button save-detail ${isWishlisted ? 'active' : ''}`} type="button" aria-label={isWishlisted ? 'Remove from saved pieces' : 'Save piece'} onClick={onWishlist}><Heart size={19} fill={isWishlisted ? 'currentColor' : 'none'} /></button></div><p className="preview-note"><ShieldAlert size={14} /> Sample product details. Checkout is not enabled in this preview.</p></div>
+    </section></div>
+  );
+}
+
+function CartDrawer({ products, cart, updateCart, onClose }: {
+  products: Product[];
+  cart: CartItem[];
+  updateCart: (productId: string, quantity: number) => void;
+  onClose: () => void;
+}) {
+  const items = cart.map((item) => ({ ...item, product: products.find((product) => product.id === item.productId) })).filter((item): item is CartItem & { product: Product } => Boolean(item.product));
+  const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  return (
+    <div className="drawer-backdrop" role="presentation" onClick={onClose}><aside className="cart-drawer" role="dialog" aria-modal="true" aria-label="Shopping bag" onClick={(event) => event.stopPropagation()}>
+      <div className="drawer-heading"><div><p className="eyebrow">YOUR EDIT</p><h2>Your bag <span>({items.reduce((sum, item) => sum + item.quantity, 0)})</span></h2></div><button className="icon-button" type="button" aria-label="Close bag" onClick={onClose}><X size={20} /></button></div>
+      {items.length === 0 ? <div className="empty-cart"><ShoppingBag size={28} /><h3>A little room for a story.</h3><p>Your bag is waiting for its first piece.</p><button className="button button-dark" type="button" onClick={onClose}>Explore the edit <ArrowRight size={15} /></button></div> : <>
+        <div className="cart-items">{items.map(({ product, quantity }) => <div className="cart-item" key={product.id}><div className="cart-thumb"><MediaPlaceholder product={product} compact /></div><div className="cart-item-info"><span className="product-category">{product.category}</span><b>{product.name}</b><span>{formatPrice(product.price)}</span><div className="quantity-control"><button type="button" aria-label={`Decrease ${product.name} quantity`} onClick={() => updateCart(product.id, quantity - 1)}><Minus size={13} /></button><span>{quantity}</span><button type="button" aria-label={`Increase ${product.name} quantity`} onClick={() => updateCart(product.id, quantity + 1)} disabled={quantity >= product.inventory}><Plus size={13} /></button></div></div><button className="remove-item" type="button" aria-label={`Remove ${product.name}`} onClick={() => updateCart(product.id, 0)}><Trash2 size={15} /></button></div>)}</div>
+        <div className="cart-summary"><div><span>Subtotal</span><b>{formatPrice(subtotal)}</b></div><p>Taxes and delivery are calculated when your store is connected.</p><button className="button button-dark checkout-disabled" type="button" disabled>Checkout unavailable <ArrowRight size={15} /></button><span className="checkout-note"><ShieldAlert size={13} /> Shopify checkout will be enabled after store connection.</span></div>
+      </>}
+    </aside></div>
+  );
+}
+
+function AdminPage({ products, saveProduct, deleteProduct, onBack, announce }: SharedProps & {
+  onBack: () => void;
+  announce: (message: string) => void;
+}) {
+  const [tab, setTab] = useState<'products' | 'orders' | 'settings'>('products');
+  const [editing, setEditing] = useState<Product | null | undefined>(undefined);
+  const publishedCount = products.filter((product) => product.published).length;
+  const totalStock = products.reduce((sum, product) => sum + product.inventory, 0);
+  const update = (product: Product) => { saveProduct(product); setEditing(undefined); };
+
+  return (
+    <div className="admin-shell">
+      <header className="admin-topbar"><button className="admin-brand" type="button" onClick={onBack}><span className="admin-mark"><img src="/Logo/logo_4.png" alt="Nayanakriti eye emblem" /></span><span><b>Nayanakriti</b><small>STUDIO</small></span></button><div className="admin-top-actions"><span className="preview-pill"><span /> LOCAL PREVIEW</span><Link className="admin-view-store" to="/" target="_blank">View storefront <ArrowRight size={14} /></Link></div></header>
+      <div className="admin-layout">
+        <aside className="admin-sidebar"><p className="sidebar-label">WORKSPACE</p><button className={tab === 'products' ? 'active' : ''} type="button" onClick={() => setTab('products')}><Package size={17} /> Products <span>{products.length}</span></button><button className={tab === 'orders' ? 'active' : ''} type="button" onClick={() => setTab('orders')}><ShoppingBag size={17} /> Orders <span className="soon-label">SOON</span></button><p className="sidebar-label sidebar-bottom-label">SETTINGS</p><button className={tab === 'settings' ? 'active' : ''} type="button" onClick={() => setTab('settings')}><Settings size={17} /> Store setup</button><div className="sidebar-status"><span className="status-dot" /> Preview mode<br /><small>Changes stay in this browser</small></div></aside>
+        <main className="admin-main"><div className="admin-preview-alert"><ShieldAlert size={17} /><p><b>Preview workspace only.</b> This admin is not protected by a login and stores changes in this browser. Do not use it to manage real orders or customer data.</p></div>
+          {tab === 'products' && <>
+            <div className="admin-page-heading"><div><p className="eyebrow">YOUR CATALOGUE</p><h1>Products</h1><p>Shape the first Nayanakriti edit.</p></div><button className="button button-dark" type="button" onClick={() => setEditing(null)}><Plus size={16} /> Add product</button></div>
+            <div className="admin-stat-grid"><div className="admin-stat"><span>Products</span><b>{products.length.toString().padStart(2, '0')}</b><small>Total in this preview</small></div><div className="admin-stat"><span>Published</span><b>{publishedCount.toString().padStart(2, '0')}</b><small>Visible on storefront</small></div><div className="admin-stat"><span>Units in stock</span><b>{totalStock.toString().padStart(2, '0')}</b><small>Sample inventory only</small></div><div className="admin-stat admin-stat-status"><span>Store connection</span><b>Not connected</b><small>Shopify setup needed</small></div></div>
+            <div className="admin-table-heading"><div><h2>All products <span>{products.length}</span></h2><p>Changes save locally to this browser.</p></div><button className="refresh-button" type="button" onClick={() => announce('This catalogue is saved locally in your browser.')}><Check size={14} /> Saved locally</button></div>
+            <div className="product-table-wrap"><table className="product-table"><thead><tr><th>PRODUCT</th><th>STATUS</th><th>INVENTORY</th><th>PRICE</th><th aria-label="Actions" /></tr></thead><tbody>{products.map((product) => <tr key={product.id}><td><div className="table-product"><div className={`table-thumb art-${product.art}`}><Gem size={18} strokeWidth={1.2} /></div><div><b>{product.name}</b><small>{product.category} · {product.mediaType} placeholder</small></div></div></td><td><span className={`product-status ${product.published ? 'published' : 'draft'}`}><i />{product.published ? 'Published' : 'Draft'}</span></td><td>{product.inventory} units</td><td>{formatPrice(product.price)}</td><td><div className="table-actions"><button type="button" onClick={() => setEditing(product)}>Edit</button><button className="delete-action" type="button" aria-label={`Delete ${product.name}`} onClick={() => deleteProduct(product.id)}><Trash2 size={15} /></button></div></td></tr>)}</tbody></table></div>
+          </>}
+          {tab === 'orders' && <div className="admin-empty-page"><div className="admin-empty-icon"><ShoppingBag size={24} /></div><p className="eyebrow">ORDERS</p><h1>Orders arrive with Shopify.</h1><p>Connect your Shopify store to manage real checkouts, fulfilment, refunds, and customer details securely in Shopify Admin.</p><button className="button button-outline" type="button" onClick={() => setTab('settings')}>View connection steps <ArrowRight size={15} /></button></div>}
+          {tab === 'settings' && <div className="settings-page"><div className="admin-page-heading"><div><p className="eyebrow">GET READY FOR LAUNCH</p><h1>Store setup</h1><p>A few details to connect before taking real orders.</p></div></div><div className="setup-checklist"><SetupRow number="01" title="Create your Shopify development store" detail="Use your Shopify Partner account to create the store that will own products, inventory, customer accounts, and checkout." status="NEXT STEP" /><SetupRow number="02" title="Add your real catalogue and media" detail="Replace sample products, prices, stock, and placeholder photos or reels with the actual collection." status="NOT STARTED" /><SetupRow number="03" title="Connect the storefront" detail="Add the Shopify Storefront API domain and public access token when the store is ready." status="NOT CONNECTED" /><SetupRow number="04" title="Configure policies and payments" detail="Set shipping, returns, taxes, payment provider, and legal pages in Shopify before launch." status="BEFORE LAUNCH" /></div><div className="setup-callout"><CircleHelp size={18} /><p><b>No bank or payment details are stored here.</b><br />Payment processing is intentionally disabled in this preview.</p></div></div>}
+        </main>
+      </div>
+      {editing !== undefined && <ProductEditor product={editing} onSave={update} onClose={() => setEditing(undefined)} />}
+    </div>
+  );
+}
+
+function SetupRow({ number, title, detail, status }: { number: string; title: string; detail: string; status: string }) {
+  return <div className="setup-row"><span className="setup-number">{number}</span><div><b>{title}</b><p>{detail}</p></div><span className="setup-status">{status}</span></div>;
+}
+
+function ProductEditor({ product, onSave, onClose }: {
+  product: Product | null;
+  onSave: (product: Product) => void;
+  onClose: () => void;
+}) {
+  const [form, setForm] = useState<Product>(() => product ?? {
+    id: '', name: '', category: 'Earrings', price: 0, compareAt: 0, inventory: 1, description: '', material: '', imageUrl: '', mediaType: 'photo', mediaUrl: '', featured: false, published: false, art: 'rose',
+  });
+  const updateField = <K extends keyof Product>(key: K, value: Product[K]) => setForm((current) => ({ ...current, [key]: value }));
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const id = form.id || (globalThis.crypto?.randomUUID?.() ?? `product-${Date.now()}`);
+    onSave({ ...form, id, name: form.name.trim(), price: Math.max(0, Number(form.price)), compareAt: Math.max(0, Number(form.compareAt)), inventory: Math.max(0, Number(form.inventory)) });
+  };
+  return (
+    <div className="modal-backdrop editor-backdrop" role="presentation" onClick={onClose}><section className="product-editor" role="dialog" aria-modal="true" aria-label={product ? 'Edit product' : 'Add product'} onClick={(event) => event.stopPropagation()}>
+      <div className="editor-heading"><div><p className="eyebrow">PRODUCT DETAILS</p><h2>{product ? 'Edit product' : 'Add a product'}</h2></div><button className="icon-button" type="button" aria-label="Close editor" onClick={onClose}><X size={20} /></button></div>
+      <form onSubmit={submit}>
+        <label className="form-field">Product name<input required value={form.name} onChange={(event) => updateField('name', event.target.value)} placeholder="e.g. Gulabi Stone Kadas" /></label>
+        <div className="form-grid"><label className="form-field">Collection<select value={form.category} onChange={(event) => updateField('category', event.target.value)}>{categories.filter((item) => item !== 'All pieces').map((item) => <option key={item}>{item}</option>)}</select></label><label className="form-field">Media type<select value={form.mediaType} onChange={(event) => updateField('mediaType', event.target.value as MediaType)}><option value="photo">Product photo</option><option value="video">Product video</option><option value="reel">Reel</option></select></label></div>
+        <div className="form-grid"><label className="form-field">Price (INR)<input required type="number" min="0" step="1" value={form.price} onChange={(event) => updateField('price', Number(event.target.value))} /></label><label className="form-field">Compare-at price<input type="number" min="0" step="1" value={form.compareAt} onChange={(event) => updateField('compareAt', Number(event.target.value))} /></label></div>
+        <div className="form-grid"><label className="form-field">Preview inventory<input type="number" min="0" step="1" value={form.inventory} onChange={(event) => updateField('inventory', Number(event.target.value))} /></label><label className="form-field">Material<input value={form.material} onChange={(event) => updateField('material', event.target.value)} placeholder="e.g. Gold-tone alloy" /></label></div>
+        <label className="form-field">Description<textarea rows={3} value={form.description} onChange={(event) => updateField('description', event.target.value)} placeholder="A few words about the piece" /></label><label className="form-field">Photo URL<input type="url" value={form.imageUrl} onChange={(event) => updateField('imageUrl', event.target.value)} placeholder="https://..." /></label>
+        {form.mediaType !== 'photo' && <label className="form-field">Video or reel URL<input type="url" value={form.mediaUrl} onChange={(event) => updateField('mediaUrl', event.target.value)} placeholder="Direct video URL" /></label>}
+        <div className="editor-options"><label><input type="checkbox" checked={form.published} onChange={(event) => updateField('published', event.target.checked)} /> Visible in storefront</label><label><input type="checkbox" checked={form.featured} onChange={(event) => updateField('featured', event.target.checked)} /> Feature in the opening edit</label></div><p className="editor-note"><ImagePlus size={15} /> This preview accepts public media URLs. Real product assets belong in Shopify when connected.</p>
+        <div className="editor-actions"><button className="button button-outline" type="button" onClick={onClose}>Cancel</button><button className="button button-dark" type="submit"><Check size={15} /> Save product</button></div>
+      </form>
+    </section></div>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="site-footer"><div className="footer-top"><div className="footer-brand"><Link className="wordmark" to="/"><span>Nayanakriti</span><small>EVERY DESIGN HAS A STORY</small></Link><p>Adornment with a story to tell.<br />Made for the moments that become yours.</p></div><div className="footer-column"><p>EXPLORE</p><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#story">Our story</a></div><div className="footer-column"><p>THE STUDIO</p><Link to="/admin">Preview admin</Link><a href="#story">Opening in 2027</a><a href="#shop">First edition</a></div><div className="footer-social"><p>FOLLOW THE STORY</p><a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram size={19} /><span>Instagram</span><ArrowRight size={14} /></a><small>Social links will be updated before launch.</small></div></div><div className="footer-bottom"><span>© 2026 Nayanakriti · Every design has a story</span><span>Preview site · Sample product data · Checkout disabled</span><span>India <span className="footer-dot">·</span> INR ₹</span></div></footer>
+  );
+}
+
+export default App;

@@ -1,3 +1,5 @@
+import { readJson, writeJson } from './storage';
+
 export type MediaType = 'photo' | 'video' | 'reel';
 
 export type Product = {
@@ -24,9 +26,30 @@ export type CartItem = {
   quantity: number;
 };
 
+export type Customer = {
+  id: string;
+  email: string;
+  name: string;
+  createdAt: string;
+};
+
+export type OrderStatus = 'pending' | 'paid' | 'fulfilled' | 'cancelled';
+
+export type Order = {
+  id: string;
+  customerId: string | null;
+  customerEmail: string;
+  items: Array<{ productId: string; name: string; price: number; quantity: number }>;
+  subtotal: number;
+  status: OrderStatus;
+  createdAt: string;
+};
+
 const productKey = 'nayanakriti.catalog.v1';
 const cartKey = 'nayanakriti.cart.v1';
 const wishlistKey = 'nayanakriti.wishlist.v1';
+const customerKey = 'nayanakriti.customer.v1';
+const ordersKey = 'nayanakriti.orders.v1';
 
 export const seedProducts: Product[] = [
   {
@@ -113,4 +136,84 @@ export function formatPrice(price: number, currencyCode = 'INR') {
     currency: currencyCode,
     maximumFractionDigits: 0,
   }).format(price);
+}
+
+/* ---------- Customer ---------- */
+
+export function loadCustomer(): Customer | null {
+  return readJson<Customer | null>(customerKey, null);
+}
+
+export function saveCustomer(customer: Customer) {
+  writeJson(customerKey, customer);
+}
+
+export function clearCustomer() {
+  try {
+    window.localStorage.removeItem(customerKey);
+  } catch {}
+}
+
+/* ---------- Orders ---------- */
+
+export function loadOrders(): Order[] {
+  return readJson<Order[]>(ordersKey, []);
+}
+
+export function saveOrder(order: Order) {
+  const orders = loadOrders();
+  const existing = orders.findIndex((o) => o.id === order.id);
+  if (existing >= 0) {
+    orders[existing] = order;
+  } else {
+    orders.push(order);
+  }
+  writeJson(ordersKey, orders);
+}
+
+export function createOrderFromCart(customer: Customer | null, cart: CartItem[], products: Product[]): Order | null {
+  if (cart.length === 0) return null;
+
+  const items = cart
+    .map((item) => {
+      const product = products.find((p) => p.id === item.productId);
+      if (!product) return null;
+      return {
+        productId: product.id,
+        name: product.name,
+        price: product.price,
+        quantity: item.quantity,
+      };
+    })
+    .filter((item): item is { productId: string; name: string; price: number; quantity: number } => Boolean(item));
+
+  if (items.length === 0) return null;
+
+  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+  const order: Order = {
+    id: `order-${Date.now()}`,
+    customerId: customer?.id ?? null,
+    customerEmail: customer?.email ?? 'guest',
+    items,
+    subtotal,
+    status: 'pending',
+    createdAt: new Date().toISOString(),
+  };
+
+  saveOrder(order);
+  return order;
+}
+
+export function updateOrderStatus(orderId: string, status: OrderStatus) {
+  const orders = loadOrders();
+  const order = orders.find((o) => o.id === orderId);
+  if (order) {
+    order.status = status;
+    saveOrder(order);
+  }
+}
+
+export function loadOrdersForCustomer(customerId: string): Order[] {
+  return loadOrders().filter((order) => order.customerId === customerId);
 }

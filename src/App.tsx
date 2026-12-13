@@ -19,19 +19,29 @@ import {
   ShoppingBag,
   Sparkles,
   Trash2,
+  User,
   Video,
   X,
 } from 'lucide-react';
 import {
   formatPrice,
   loadCart,
+  loadCustomer,
+  loadOrders,
   loadProducts,
   loadWishlist,
   saveCart,
+  saveCustomer,
   saveProducts,
   saveWishlist,
+  clearCustomer,
+  createOrderFromCart,
+  updateOrderStatus,
   type CartItem,
+  type Customer,
   type MediaType,
+  type Order,
+  type OrderStatus,
   type Product,
 } from './catalog';
 import { createShopifyCheckout, fetchShopifyProducts, shopifyConfigured } from './shopify';
@@ -48,6 +58,14 @@ function App() {
   const [shopifyError, setShopifyError] = useState('');
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    try {
+      return sessionStorage.getItem('nayanakriti.admin.auth') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [currentCustomer, setCurrentCustomer] = useState<Customer | null>(() => loadCustomer());
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [toast, setToast] = useState('');
 
@@ -56,6 +74,9 @@ function App() {
   }, [products]);
   useEffect(() => saveCart(cart), [cart]);
   useEffect(() => saveWishlist(wishlist), [wishlist]);
+  useEffect(() => {
+    setCart((items) => items.filter((item) => products.some((product) => product.id === item.productId)));
+  }, [products]);
 
   useEffect(() => {
     if (!shopifyConfigured) return;
@@ -120,41 +141,87 @@ function App() {
     announce('Product removed from the preview catalogue.');
   };
 
-  const handleCheckout = async () => {
-    if (shopifyStatus !== 'ready' || cart.length === 0) return;
-    setCheckoutLoading(true);
-    try {
-      const checkoutUrl = await createShopifyCheckout(cart.map((item) => ({
-        merchandiseId: item.productId,
-        quantity: item.quantity,
-      })));
-      window.location.assign(checkoutUrl);
-    } catch (error) {
-      announce(error instanceof Error ? error.message : 'Could not start Shopify checkout.');
-    } finally {
-      setCheckoutLoading(false);
+  const adminPassword = import.meta.env.VITE_ADMIN_PASSWORD ?? 'nayanakriti-admin';
+
+  const login = (password: string) => {
+    if (password === adminPassword) {
+      setIsAuthenticated(true);
+      try { sessionStorage.setItem('nayanakriti.admin.auth', 'true'); } catch {}
+      announce('Admin studio unlocked.');
+    } else {
+      announce('Incorrect admin password.');
     }
   };
 
+  const logout = () => {
+    setIsAuthenticated(false);
+    try { sessionStorage.removeItem('nayanakriti.admin.auth'); } catch {}
+    navigate('/');
+    announce('Admin studio locked.');
+  };
+
+  const customerLogin = (email: string, name: string) => {
+    const customer: Customer = {
+      id: `customer-${Date.now()}`,
+      email: email.toLowerCase().trim(),
+      name: name.trim(),
+      createdAt: new Date().toISOString(),
+    };
+    setCurrentCustomer(customer);
+    saveCustomer(customer);
+    announce(`Welcome back, ${customer.name}.`);
+  };
+
+  const customerLogout = () => {
+    setCurrentCustomer(null);
+    clearCustomer();
+    announce('You are signed out.');
+  };
+
   const isAdmin = location.pathname.startsWith('/admin');
+  const handleCheckout = async () => {
+    if (cart.length === 0) return;
+    if (shopifyStatus === 'ready') {
+      setCheckoutLoading(true);
+      try {
+        const checkoutUrl = await createShopifyCheckout(cart.map((item) => ({
+          merchandiseId: item.productId,
+          quantity: item.quantity,
+        })));
+        window.location.assign(checkoutUrl);
+      } catch (error) {
+        announce(error instanceof Error ? error.message : 'Could not start Shopify checkout.');
+      } finally {
+        setCheckoutLoading(false);
+      }
+    } else {
+      const order = createOrderFromCart(currentCustomer, cart, products);
+      if (order) {
+        setCart([]);
+        announce(`Preview order ${order.id} placed. Awaiting Shopify connection for real checkout.`);
+      } else {
+        announce('Your bag is empty.');
+      }
+    }
+  };
+
   const isPolicy = ['/privacy', '/terms', '/shipping-returns'].includes(location.pathname);
-  const isLocalAdmin = isAdmin && import.meta.env.DEV;
-  const sharedProps = { products, cart, wishlist, addToCart, updateCart, toggleWishlist, setProducts, saveProduct, deleteProduct };
+  const sharedProps = { products, cart, wishlist, addToCart, updateCart, toggleWishlist, setProducts, saveProduct, deleteProduct, login, logout, isAuthenticated, currentCustomer, customerLogin, customerLogout };
 
   return (
     <>
       {isAdmin ? (
-        isLocalAdmin ? (
-          <AdminPage {...sharedProps} onBack={() => navigate('/')} announce={announce} />
+        isAuthenticated ? (
+          <AdminPage {...sharedProps} onBack={() => navigate('/')} announce={announce} logout={logout} loadOrders={loadOrders} updateOrderStatus={updateOrderStatus} />
         ) : (
-          <main className="admin-unavailable"><h1>Studio preview unavailable</h1><p>The local Studio is not exposed on the public website.</p><Link className="button button-dark" to="/">Return to storefront</Link></main>
+          <LoginPage onLogin={login} onBack={() => navigate('/')} />
         )
       ) : isPolicy ? (
         <PolicyPage path={location.pathname} />
       ) : (
         <Storefront {...sharedProps} shopifyStatus={shopifyStatus} shopifyError={shopifyError} openCart={() => setCartOpen(true)} openProduct={setSelectedProduct} />
       )}
-      {cartOpen && <CartDrawer products={products} cart={cart} updateCart={updateCart} checkoutEnabled={shopifyStatus === 'ready'} checkoutLoading={checkoutLoading} onCheckout={handleCheckout} onClose={() => setCartOpen(false)} />}
+      {cartOpen && <CartDrawer products={products} cart={cart} updateCart={updateCart} checkoutEnabled={shopifyStatus === 'ready'} checkoutLoading={checkoutLoading} onCheckout={handleCheckout} onClose={() => setCartOpen(false)} currentCustomer={currentCustomer} customerLogout={customerLogout} />}
       {selectedProduct && (
         <ProductDialog
           product={selectedProduct}
@@ -179,19 +246,29 @@ type SharedProps = {
   setProducts: (products: Product[]) => void;
   saveProduct: (product: Product) => void;
   deleteProduct: (productId: string) => void;
+  login: (password: string) => void;
+  logout: () => void;
+  isAuthenticated: boolean;
+  currentCustomer: Customer | null;
+  customerLogin: (email: string, name: string) => void;
+  customerLogout: () => void;
 };
 
-function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopifyStatus, shopifyError, openCart, openProduct }: SharedProps & {
+function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopifyStatus, shopifyError, openCart, openProduct, currentCustomer, customerLogin, customerLogout }: SharedProps & {
   shopifyStatus: 'preview' | 'loading' | 'ready' | 'error';
   shopifyError: string;
   openCart: () => void;
   openProduct: (product: Product) => void;
+  currentCustomer: Customer | null;
+  customerLogin: (email: string, name: string) => void;
+  customerLogout: () => void;
 }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All pieces');
   const [sortBy, setSortBy] = useState('featured');
   const [wishlistOnly, setWishlistOnly] = useState(false);
+  const [customerDialogOpen, setCustomerDialogOpen] = useState(false);
   const published = products.filter((product) => product.published);
   const availableCategories = Array.from(new Set(['All pieces', ...categories.slice(1), ...published.map((product) => product.category)]));
   const visibleProducts = useMemo(() => {
@@ -219,6 +296,11 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopi
         <nav className="main-nav" aria-label="Main navigation"><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#story">Our story</a></nav>
         <div className="header-actions">
           <button className="icon-button" type="button" aria-label="Search products" onClick={() => setSearchOpen((open) => !open)}><Search size={19} /></button>
+          {currentCustomer ? (
+            <button className="icon-button" type="button" aria-label={`Signed in as ${currentCustomer.name}`} onClick={() => { customerLogout(); setCustomerDialogOpen(false); }}><X size={19} /><span className="tiny-count">Signed out</span></button>
+          ) : (
+            <button className="icon-button" type="button" aria-label="Sign in" onClick={() => setCustomerDialogOpen(true)}><User size={19} /></button>
+          )}
           <button className={`icon-button wishlist-nav ${wishlistOnly ? 'is-active' : ''}`} type="button" aria-label="Show wishlist" onClick={() => { setWishlistOnly((value) => !value); scrollToShop(); }}><Heart size={19} /><span className="tiny-count">{wishlist.length}</span></button>
           <button className="icon-button bag-button" type="button" aria-label={`Open bag, ${cartCount} items`} onClick={openCart}><ShoppingBag size={19} /><span className="tiny-count">{cartCount}</span></button>
         </div>
@@ -266,6 +348,7 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopi
         <section className="studio-note"><Sparkles size={17} /><span>A new chapter in adornment is nearly here.</span><a href="#shop">Stay close <ArrowRight size={14} /></a></section>
       </main>
       <Footer live={shopifyStatus === 'ready'} />
+      {customerDialogOpen && <CustomerDialog onLogin={(email, name) => { customerLogin(email, name); setCustomerDialogOpen(false); }} onClose={() => setCustomerDialogOpen(false)} />}
     </div>
   );
 }
@@ -313,7 +396,7 @@ function ProductDialog({ product, isWishlisted, onClose, onAdd, onWishlist }: {
   );
 }
 
-function CartDrawer({ products, cart, updateCart, checkoutEnabled, checkoutLoading, onCheckout, onClose }: {
+function CartDrawer({ products, cart, updateCart, checkoutEnabled, checkoutLoading, onCheckout, onClose, currentCustomer, customerLogout }: {
   products: Product[];
   cart: CartItem[];
   updateCart: (productId: string, quantity: number) => void;
@@ -321,6 +404,8 @@ function CartDrawer({ products, cart, updateCart, checkoutEnabled, checkoutLoadi
   checkoutLoading: boolean;
   onCheckout: () => void;
   onClose: () => void;
+  currentCustomer: Customer | null;
+  customerLogout: () => void;
 }) {
   const items = cart.map((item) => ({ ...item, product: products.find((product) => product.id === item.productId) })).filter((item): item is CartItem & { product: Product } => Boolean(item.product));
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
@@ -328,41 +413,75 @@ function CartDrawer({ products, cart, updateCart, checkoutEnabled, checkoutLoadi
     <div className="drawer-backdrop" role="presentation" onClick={onClose}><aside className="cart-drawer" role="dialog" aria-modal="true" aria-label="Shopping bag" onClick={(event) => event.stopPropagation()}>
       <div className="drawer-heading"><div><p className="eyebrow">YOUR EDIT</p><h2>Your bag <span>({items.reduce((sum, item) => sum + item.quantity, 0)})</span></h2></div><button className="icon-button" type="button" aria-label="Close bag" onClick={onClose}><X size={20} /></button></div>
       {items.length === 0 ? <div className="empty-cart"><ShoppingBag size={28} /><h3>A little room for a story.</h3><p>Your bag is waiting for its first piece.</p><button className="button button-dark" type="button" onClick={onClose}>Explore the edit <ArrowRight size={15} /></button></div> : <>
-        <div className="cart-items">{items.map(({ product, quantity }) => <div className="cart-item" key={product.id}><div className="cart-thumb"><MediaPlaceholder product={product} compact /></div><div className="cart-item-info"><span className="product-category">{product.category}</span><b>{product.name}</b><span>{formatPrice(product.price, product.currencyCode)}</span><div className="quantity-control"><button type="button" aria-label={`Decrease ${product.name} quantity`} onClick={() => updateCart(product.id, quantity - 1)}><Minus size={13} /></button><span>{quantity}</span><button type="button" aria-label={`Increase ${product.name} quantity`} onClick={() => updateCart(product.id, quantity + 1)} disabled={quantity >= product.inventory}><Plus size={13} /></button></div></div><button className="remove-item" type="button" aria-label={`Remove ${product.name}`} onClick={() => updateCart(product.id, 0)}><Trash2 size={15} /></button></div>)}</div>
+        {currentCustomer && <div className="cart-customer"><b>Signed in as</b> {currentCustomer.name} ({currentCustomer.email}) <button className="button button-outline" type="button" onClick={() => { customerLogout(); onClose(); }} style={{ marginLeft: '0.5rem', fontSize: '0.85rem' }}>Sign out</button></div>}        <div className="cart-items">{items.map(({ product, quantity }) => <div className="cart-item" key={product.id}><div className="cart-thumb"><MediaPlaceholder product={product} compact /></div><div className="cart-item-info"><span className="product-category">{product.category}</span><b>{product.name}</b><span>{formatPrice(product.price, product.currencyCode)}</span><div className="quantity-control"><button type="button" aria-label={`Decrease ${product.name} quantity`} onClick={() => updateCart(product.id, quantity - 1)}><Minus size={13} /></button><span>{quantity}</span><button type="button" aria-label={`Increase ${product.name} quantity`} onClick={() => updateCart(product.id, quantity + 1)} disabled={quantity >= product.inventory}><Plus size={13} /></button></div></div><button className="remove-item" type="button" aria-label={`Remove ${product.name}`} onClick={() => updateCart(product.id, 0)}><Trash2 size={15} /></button></div>)}</div>
         <div className="cart-summary"><div><span>Subtotal</span><b>{formatPrice(subtotal, items[0]?.product.currencyCode)}</b></div><p>{checkoutEnabled ? 'Taxes and delivery are calculated by Shopify at checkout.' : 'Checkout is unavailable until the Shopify Storefront API is configured.'}</p><button className="button button-dark checkout-disabled" type="button" disabled={!checkoutEnabled || checkoutLoading} onClick={onCheckout}>{checkoutLoading ? 'Opening checkout...' : checkoutEnabled ? 'Continue to checkout' : 'Checkout unavailable'} <ArrowRight size={15} /></button><span className="checkout-note"><ShieldAlert size={13} /> {checkoutEnabled ? 'Secure checkout is handled by Shopify.' : 'Shopify checkout will be enabled after store connection.'}</span></div>
       </>}
     </aside></div>
   );
 }
 
-function AdminPage({ products, saveProduct, deleteProduct, onBack, announce }: SharedProps & {
+function AdminPage({ products, saveProduct, deleteProduct, onBack, announce, logout, loadOrders, updateOrderStatus }: SharedProps & {
   onBack: () => void;
   announce: (message: string) => void;
+  logout: () => void;
+  loadOrders: () => Order[];
+  updateOrderStatus: (orderId: string, status: OrderStatus) => void;
 }) {
   const [tab, setTab] = useState<'products' | 'orders' | 'settings'>('products');
   const [editing, setEditing] = useState<Product | null | undefined>(undefined);
   const publishedCount = products.filter((product) => product.published).length;
   const totalStock = products.reduce((sum, product) => sum + product.inventory, 0);
   const update = (product: Product) => { saveProduct(product); setEditing(undefined); };
+  const orders = loadOrders();
+  const pendingCount = orders.filter((o) => o.status === 'pending').length;
 
   return (
     <div className="admin-shell">
-      <header className="admin-topbar"><button className="admin-brand" type="button" onClick={onBack}><span className="admin-mark"><img src="/Logo/logo_4.png" alt="Nayanakriti eye emblem" /></span><span><b>Nayanakriti</b><small>STUDIO</small></span></button><div className="admin-top-actions"><span className="preview-pill"><span /> LOCAL PREVIEW</span><Link className="admin-view-store" to="/" target="_blank">View storefront <ArrowRight size={14} /></Link></div></header>
+      <header className="admin-topbar"><button className="admin-brand" type="button" onClick={onBack}><span className="admin-mark"><img src="/Logo/logo_4.png" alt="Nayanakriti eye emblem" /></span><span><b>Nayanakriti</b><small>STUDIO</small></span></button><div className="admin-top-actions"><button className="icon-button" type="button" aria-label="Lock studio" onClick={logout}><X size={17} /></button><Link className="admin-view-store" to="/" target="_blank">View storefront <ArrowRight size={14} /></Link></div></header>
       <div className="admin-layout">
-        <aside className="admin-sidebar"><p className="sidebar-label">WORKSPACE</p><button className={tab === 'products' ? 'active' : ''} type="button" onClick={() => setTab('products')}><Package size={17} /> Products <span>{products.length}</span></button><button className={tab === 'orders' ? 'active' : ''} type="button" onClick={() => setTab('orders')}><ShoppingBag size={17} /> Orders <span className="soon-label">SOON</span></button><p className="sidebar-label sidebar-bottom-label">SETTINGS</p><button className={tab === 'settings' ? 'active' : ''} type="button" onClick={() => setTab('settings')}><Settings size={17} /> Store setup</button><div className="sidebar-status"><span className="status-dot" /> Preview mode<br /><small>Changes stay in this browser</small></div></aside>
-        <main className="admin-main"><div className="admin-preview-alert"><ShieldAlert size={17} /><p><b>Preview workspace only.</b> This admin is not protected by a login and stores changes in this browser. Do not use it to manage real orders or customer data.</p></div>
+        <aside className="admin-sidebar"><p className="sidebar-label">WORKSPACE</p><button className={tab === 'products' ? 'active' : ''} type="button" onClick={() => setTab('products')}><Package size={17} /> Products <span>{products.length}</span></button><button className={tab === 'orders' ? 'active' : ''} type="button" onClick={() => setTab('orders')}><ShoppingBag size={17} /> Orders <span className={pendingCount > 0 ? 'badge' : 'soon-label'}>{pendingCount > 0 ? pendingCount : 'SOON'}</span></button><p className="sidebar-label sidebar-bottom-label">SETTINGS</p><button className={tab === 'settings' ? 'active' : ''} type="button" onClick={() => setTab('settings')}><Settings size={17} /> Store setup</button><div className="sidebar-status"><span className="status-dot" /> Preview mode<br /><small>Changes stay in this browser</small></div></aside>
+        <main className="admin-main"><div className="admin-preview-alert"><ShieldAlert size={17} /><p><b>Preview workspace.</b> Admin access requires a password. Changes save to this browser only — connect Shopify for real orders.</p></div>
           {tab === 'products' && <>
             <div className="admin-page-heading"><div><p className="eyebrow">YOUR CATALOGUE</p><h1>Products</h1><p>Shape the first Nayanakriti edit.</p></div><button className="button button-dark" type="button" onClick={() => setEditing(null)}><Plus size={16} /> Add product</button></div>
-            <div className="admin-stat-grid"><div className="admin-stat"><span>Products</span><b>{products.length.toString().padStart(2, '0')}</b><small>Total in this preview</small></div><div className="admin-stat"><span>Published</span><b>{publishedCount.toString().padStart(2, '0')}</b><small>Visible on storefront</small></div><div className="admin-stat"><span>Units in stock</span><b>{totalStock.toString().padStart(2, '0')}</b><small>Sample inventory only</small></div><div className="admin-stat admin-stat-status"><span>Store connection</span><b>Not connected</b><small>Shopify setup needed</small></div></div>
+            <div className="admin-stat-grid"><div className="admin-stat"><span>Products</span><b>{products.length.toString().padStart(2, '0')}</b><small>Total in this preview</small></div><div className="admin-stat"><span>Published</span><b>{publishedCount.toString().padStart(2, '0')}</b><small>Visible on storefront</small></div><div className="admin-stat"><span>Units in stock</span><b>{totalStock.toString().padStart(2, '0')}</b><small>Sample inventory only</small></div><div className="admin-stat"><span>Orders</span><b>{orders.length.toString().padStart(2, '0')}</b><small>Preview orders placed</small></div><div className="admin-stat admin-stat-status"><span>Store connection</span><b>Not connected</b><small>Shopify setup needed</small></div></div>
             <div className="admin-table-heading"><div><h2>All products <span>{products.length}</span></h2><p>Changes save locally to this browser.</p></div><button className="refresh-button" type="button" onClick={() => announce('This catalogue is saved locally in your browser.')}><Check size={14} /> Saved locally</button></div>
             <div className="product-table-wrap"><table className="product-table"><thead><tr><th>PRODUCT</th><th>STATUS</th><th>INVENTORY</th><th>PRICE</th><th aria-label="Actions" /></tr></thead><tbody>{products.map((product) => <tr key={product.id}><td><div className="table-product"><div className={`table-thumb art-${product.art}`}><Gem size={18} strokeWidth={1.2} /></div><div><b>{product.name}</b><small>{product.category} · {product.mediaType} placeholder</small></div></div></td><td><span className={`product-status ${product.published ? 'published' : 'draft'}`}><i />{product.published ? 'Published' : 'Draft'}</span></td><td>{product.inventory} units</td><td>{formatPrice(product.price)}</td><td><div className="table-actions"><button type="button" onClick={() => setEditing(product)}>Edit</button><button className="delete-action" type="button" aria-label={`Delete ${product.name}`} onClick={() => deleteProduct(product.id)}><Trash2 size={15} /></button></div></td></tr>)}</tbody></table></div>
           </>}
-          {tab === 'orders' && <div className="admin-empty-page"><div className="admin-empty-icon"><ShoppingBag size={24} /></div><p className="eyebrow">ORDERS</p><h1>Orders arrive with Shopify.</h1><p>Connect your Shopify store to manage real checkouts, fulfilment, refunds, and customer details securely in Shopify Admin.</p><button className="button button-outline" type="button" onClick={() => setTab('settings')}>View connection steps <ArrowRight size={15} /></button></div>}
+          {tab === 'orders' && <div className="admin-orders-page"><div className="admin-page-heading"><div><p className="eyebrow">ORDERS</p><h1>Orders</h1><p>Preview orders placed through this storefront.</p></div></div>{orders.length === 0 ? <div className="admin-empty-page"><div className="admin-empty-icon"><ShoppingBag size={24} /></div><p className="eyebrow">ORDERS</p><h1>No orders yet.</h1><p>Preview orders will appear here when a customer completes checkout.</p></div> : <><div className="admin-table-heading"><div><h2>All orders <span>{orders.length}</span></h2><p>Orders created during preview. Status can be updated below.</p></div></div><div className="product-table-wrap"><table className="product-table"><thead><tr><th>ORDER</th><th>CUSTOMER</th><th>ITEMS</th><th>SUBTOTAL</th><th>STATUS</th><th aria-label="Actions" /></tr></thead><tbody>{orders.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map((order) => <tr key={order.id}><td><div className="table-product"><div className="table-thumb order-thumb"><Package size={18} strokeWidth={1.2} /></div><div><b>#{order.id.replace('order-', '')}</b><small>{new Date(order.createdAt).toLocaleDateString()}</small></div></div></td><td>{order.customerEmail}</td><td>{order.items.reduce((sum, item) => sum + item.quantity, 0)} items</td><td>{formatPrice(order.subtotal)}</td><td><select value={order.status} onChange={(event) => updateOrderStatus(order.id, event.target.value as OrderStatus)} className="status-select"><option value="pending">Pending</option><option value="paid">Paid</option><option value="fulfilled">Fulfilled</option><option value="cancelled">Cancelled</option></select></td><td></td></tr>)}</tbody></table></div></>}</div>}
           {tab === 'settings' && <div className="settings-page"><div className="admin-page-heading"><div><p className="eyebrow">GET READY FOR LAUNCH</p><h1>Store setup</h1><p>A few details to connect before taking real orders.</p></div></div><div className="setup-checklist"><SetupRow number="01" title="Create your Shopify development store" detail="Use your Shopify Partner account to create the store that will own products, inventory, customer accounts, and checkout." status="NEXT STEP" /><SetupRow number="02" title="Add your real catalogue and media" detail="Replace sample products, prices, stock, and placeholder photos or reels with the actual collection." status="NOT STARTED" /><SetupRow number="03" title="Connect the storefront" detail="Add the Shopify Storefront API domain and public access token when the store is ready." status="NOT CONNECTED" /><SetupRow number="04" title="Configure policies and payments" detail="Set shipping, returns, taxes, payment provider, and legal pages in Shopify before launch." status="BEFORE LAUNCH" /></div><div className="setup-callout"><CircleHelp size={18} /><p><b>No bank or payment details are stored here.</b><br />Payment processing is intentionally disabled in this preview.</p></div></div>}
         </main>
       </div>
       {editing !== undefined && <ProductEditor product={editing} onSave={update} onClose={() => setEditing(undefined)} />}
     </div>
+  );
+}
+
+function LoginPage({ onLogin, onBack }: { onLogin: (password: string) => void; onBack: () => void }) {
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState(false);
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    onLogin(password);
+    setError(false);
+  };
+  return (
+    <div className="modal-backdrop" role="presentation" onClick={onBack}><section className="product-dialog" role="dialog" aria-modal="true" aria-label="Admin login" onClick={(event) => event.stopPropagation()}><button className="icon-button dialog-close" type="button" aria-label="Close" onClick={onBack}><X size={20} /></button><div className="dialog-info"><h2>Admin login</h2><p>Enter the studio password to manage the catalogue preview.</p><form onSubmit={submit}><label className="form-field">Password<input type="password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label><p className="dialog-description" style={{ color: error ? '#b91c1c' : 'inherit', marginTop: '0.5rem' }}>{error ? 'Incorrect password.' : ''}</p><div className="dialog-actions"><button className="button button-outline" type="button" onClick={onBack}>Cancel</button><button className="button button-dark" type="submit">Unlock <ArrowRight size={15} /></button></div></form></div></section></div>
+  );
+}
+
+function CustomerDialog({ onLogin, onClose }: { onLogin: (email: string, name: string) => void; onClose: () => void }) {
+  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
+  const [error, setError] = useState(false);
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!email.includes('@')) { setError(true); return; }
+    if (!name.trim()) { setError(true); return; }
+    onLogin(email, name);
+    setError(false);
+  };
+  return (
+    <div className="modal-backdrop" role="presentation" onClick={onClose}><section className="product-dialog" role="dialog" aria-modal="true" aria-label="Customer sign in" onClick={(event) => event.stopPropagation()}><button className="icon-button dialog-close" type="button" aria-label="Close" onClick={onClose}><X size={20} /></button><div className="dialog-info"><h2>Sign in</h2><p>Enter your email and name to continue as a customer.</p><form onSubmit={submit}><label className="form-field">Email address<input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" /></label><label className="form-field">Name<input type="text" required value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" /></label><p className="dialog-description" style={{ color: error ? '#b91c1c' : 'inherit', marginTop: '0.5rem' }}>{error ? 'Please enter a valid email and name.' : ''}</p><div className="dialog-actions"><button className="button button-outline" type="button" onClick={onClose}>Cancel</button><button className="button button-dark" type="submit">Continue <ArrowRight size={15} /></button></div></form></div></section></div>
   );
 }
 
@@ -453,3 +572,4 @@ function Footer({ live }: { live: boolean }) {
 }
 
 export default App;
+

@@ -12,6 +12,8 @@ export type Product = {
   imageUrl: string;
   mediaType: MediaType;
   mediaUrl: string;
+  currencyCode?: string;
+  source?: 'preview' | 'shopify';
   featured: boolean;
   published: boolean;
   art: string;
@@ -105,10 +107,10 @@ export function saveWishlist(ids: string[]) {
   window.localStorage.setItem(wishlistKey, JSON.stringify(ids));
 }
 
-export function formatPrice(price: number) {
+export function formatPrice(price: number, currencyCode = 'INR') {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
-    currency: 'INR',
+    currency: currencyCode,
     maximumFractionDigits: 0,
   }).format(price);
 }

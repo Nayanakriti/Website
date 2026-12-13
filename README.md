@@ -11,6 +11,14 @@ npm run dev
 
 Open the URL Vite prints in the terminal. The production bundle can be checked with `npm run build`.
 
+## Connect Shopify
+
+Create a Shopify development store from the Shopify Partner account, then create a public Storefront API access token with product-read, inventory-read, and cart-write access. The storefront uses Shopify's Storefront API to load products, prices, images, and video media, and creates a Shopify-hosted checkout cart. The current storefront uses the first available variant for each product; variant selection can be added once the real catalogue and its options are known.
+
+For local development, copy `.env.example` to `.env.local` and set `VITE_SHOPIFY_STORE_DOMAIN` to the store's `*.myshopify.com` hostname and `VITE_SHOPIFY_STOREFRONT_ACCESS_TOKEN` to the **public Storefront API token**. Never use an Admin API token in browser code. The public Storefront token is included in the client bundle by design and must only have storefront scopes.
+
+For GitHub Pages deployments, add repository Actions variable `SHOPIFY_STORE_DOMAIN` and Actions secret `SHOPIFY_STOREFRONT_ACCESS_TOKEN` under **Settings → Secrets and variables → Actions**, then rerun the `Deploy to GitHub Pages` workflow. Until both values are configured, the site continues to use its sample catalogue and checkout stays disabled.
+
 ## Included in this preview
 
 - Product browsing, collection filters, search, sorting, product detail dialog, wishlist, and a stock-aware shopping bag.
@@ -24,8 +32,6 @@ The sample catalogue, cart, and wishlist are stored in the current browser's `lo
 
 1. Create a Shopify development store from the Shopify Partner account. Use Shopify Admin for real products, inventory, customer accounts, policies, fulfilment, and order management.
 2. Replace all sample products, prices, stock, copy, and media with approved brand content.
-3. Connect the storefront to the Shopify Storefront API. Never put a Shopify Admin API secret in browser code. Use Shopify's hosted checkout for payments after the payment provider and bank details are configured in Shopify.
+3. Configure the public Storefront API variables described above. Never put a Shopify Admin API secret in browser code. Use Shopify's hosted checkout for payments after the payment provider and bank details are configured in Shopify.
 4. Configure shipping, tax, returns, privacy, terms, and contact information in Shopify before taking orders.
-5. Deploy the site to a hosting provider, then point `www.nayanakkriti.com` and the apex domain to that provider and confirm HTTPS. DNS records depend on the chosen host, so they are not set here.
-
-The logo spells the brand **Nayanakriti**, while the purchased hostname supplied for launch is **nayanakkriti.com**. Confirm that spelling difference is intentional before publishing marketing materials.
+5. Confirm the custom domain `www.nayanakriti.com` is resolving to GitHub Pages and HTTPS is enabled in repository Pages settings.

@@ -34,22 +34,46 @@ import {
   type MediaType,
   type Product,
 } from './catalog';
+import { createShopifyCheckout, fetchShopifyProducts, shopifyConfigured } from './shopify';
 
 const categories = ['All pieces', 'Earrings', 'Necklaces', 'Sets', 'Bangles', 'Rings'];
 
 function App() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [products, setProducts] = useState<Product[]>(loadProducts);
+  const [products, setProducts] = useState<Product[]>(() => shopifyConfigured ? [] : loadProducts());
   const [cart, setCart] = useState<CartItem[]>(loadCart);
   const [wishlist, setWishlist] = useState<string[]>(loadWishlist);
+  const [shopifyStatus, setShopifyStatus] = useState<'preview' | 'loading' | 'ready' | 'error'>(() => shopifyConfigured ? 'loading' : 'preview');
+  const [shopifyError, setShopifyError] = useState('');
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [toast, setToast] = useState('');
 
-  useEffect(() => saveProducts(products), [products]);
+  useEffect(() => {
+    if (!shopifyConfigured) saveProducts(products);
+  }, [products]);
   useEffect(() => saveCart(cart), [cart]);
   useEffect(() => saveWishlist(wishlist), [wishlist]);
+
+  useEffect(() => {
+    if (!shopifyConfigured) return;
+    let active = true;
+    fetchShopifyProducts().then((shopifyProducts) => {
+      if (!active) return;
+      setProducts(shopifyProducts);
+      setCart([]);
+      setWishlist([]);
+      setShopifyStatus('ready');
+    }).catch((error: unknown) => {
+      if (!active) return;
+      setProducts([]);
+      setShopifyError(error instanceof Error ? error.message : 'Could not load Shopify products.');
+      setShopifyStatus('error');
+    });
+    return () => { active = false; };
+  }, []);
 
   const announce = (message: string) => {
     setToast(message);
@@ -96,6 +120,22 @@ function App() {
     announce('Product removed from the preview catalogue.');
   };
 
+  const handleCheckout = async () => {
+    if (shopifyStatus !== 'ready' || cart.length === 0) return;
+    setCheckoutLoading(true);
+    try {
+      const checkoutUrl = await createShopifyCheckout(cart.map((item) => ({
+        merchandiseId: item.productId,
+        quantity: item.quantity,
+      })));
+      window.location.assign(checkoutUrl);
+    } catch (error) {
+      announce(error instanceof Error ? error.message : 'Could not start Shopify checkout.');
+    } finally {
+      setCheckoutLoading(false);
+    }
+  };
+
   const isAdmin = location.pathname.startsWith('/admin');
   const isPolicy = ['/privacy', '/terms', '/shipping-returns'].includes(location.pathname);
   const isLocalAdmin = isAdmin && import.meta.env.DEV;
@@ -112,9 +152,9 @@ function App() {
       ) : isPolicy ? (
         <PolicyPage path={location.pathname} />
       ) : (
-        <Storefront {...sharedProps} openCart={() => setCartOpen(true)} openProduct={setSelectedProduct} />
+        <Storefront {...sharedProps} shopifyStatus={shopifyStatus} shopifyError={shopifyError} openCart={() => setCartOpen(true)} openProduct={setSelectedProduct} />
       )}
-      {cartOpen && <CartDrawer products={products} cart={cart} updateCart={updateCart} onClose={() => setCartOpen(false)} />}
+      {cartOpen && <CartDrawer products={products} cart={cart} updateCart={updateCart} checkoutEnabled={shopifyStatus === 'ready'} checkoutLoading={checkoutLoading} onCheckout={handleCheckout} onClose={() => setCartOpen(false)} />}
       {selectedProduct && (
         <ProductDialog
           product={selectedProduct}
@@ -141,7 +181,9 @@ type SharedProps = {
   deleteProduct: (productId: string) => void;
 };
 
-function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, openCart, openProduct }: SharedProps & {
+function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopifyStatus, shopifyError, openCart, openProduct }: SharedProps & {
+  shopifyStatus: 'preview' | 'loading' | 'ready' | 'error';
+  shopifyError: string;
   openCart: () => void;
   openProduct: (product: Product) => void;
 }) {
@@ -151,6 +193,7 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, openC
   const [sortBy, setSortBy] = useState('featured');
   const [wishlistOnly, setWishlistOnly] = useState(false);
   const published = products.filter((product) => product.published);
+  const availableCategories = Array.from(new Set(['All pieces', ...categories.slice(1), ...published.map((product) => product.category)]));
   const visibleProducts = useMemo(() => {
     const filtered = published.filter((product) => {
       const matchesCategory = category === 'All pieces' || product.category === category;
@@ -208,11 +251,13 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, openC
 
         <section className="product-section section-pad" id="shop">
           <div className="section-heading product-heading"><div><p className="eyebrow">THE FIRST EDITION</p><h2>New, with <em>meaning.</em></h2></div><p className="muted-copy">A small opening edit. More stories are on their way.</p></div>
-          <div className="shop-toolbar"><div className="category-tabs" role="tablist" aria-label="Filter by collection">{categories.map((item) => <button key={item} type="button" role="tab" aria-selected={category === item} className={category === item ? 'selected' : ''} onClick={() => { setCategory(item); setWishlistOnly(false); }}>{item}</button>)}</div><div className="shop-controls"><button className={`filter-button ${wishlistOnly ? 'selected' : ''}`} type="button" onClick={() => setWishlistOnly((value) => !value)}><Heart size={15} /> Saved <span>{wishlist.length}</span></button><label className="sort-select"><span>Sort</span><select aria-label="Sort products" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option></select><ChevronDown size={14} /></label></div></div>
+          <div className="shop-toolbar"><div className="category-tabs" role="tablist" aria-label="Filter by collection">{availableCategories.map((item) => <button key={item} type="button" role="tab" aria-selected={category === item} className={category === item ? 'selected' : ''} onClick={() => { setCategory(item); setWishlistOnly(false); }}>{item}</button>)}</div><div className="shop-controls"><button className={`filter-button ${wishlistOnly ? 'selected' : ''}`} type="button" onClick={() => setWishlistOnly((value) => !value)}><Heart size={15} /> Saved <span>{wishlist.length}</span></button><label className="sort-select"><span>Sort</span><select aria-label="Sort products" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option></select><ChevronDown size={14} /></label></div></div>
           {(query || wishlistOnly) && <div className="filter-summary">{wishlistOnly ? 'Showing your saved pieces' : `Results for “${query}”`}<button type="button" onClick={() => { setQuery(''); setWishlistOnly(false); }}>Clear <X size={13} /></button></div>}
+          {shopifyStatus === 'loading' && <p className="shopify-status" role="status">Loading products from Shopify...</p>}
+          {shopifyStatus === 'error' && <p className="shopify-status error" role="alert">Shopify catalogue could not be loaded. {shopifyError}</p>}
           <div className="product-grid">{visibleProducts.map((product, index) => <ProductCard key={product.id} product={product} index={index} isWishlisted={wishlist.includes(product.id)} onWishlist={() => toggleWishlist(product.id)} onOpen={() => openProduct(product)} onAdd={() => addToCart(product)} />)}</div>
-          {visibleProducts.length === 0 && <div className="empty-results"><Gem size={24} /><h3>No pieces found just yet.</h3><p>Try a different search or collection.</p><button className="button button-outline" type="button" onClick={() => { setQuery(''); setCategory('All pieces'); setWishlistOnly(false); }}>Clear filters</button></div>}
-          <div className="product-footnote"><span>{visibleProducts.length} pieces in this preview</span><span>All prices and stock are sample data</span></div>
+          {visibleProducts.length === 0 && shopifyStatus !== 'loading' && shopifyStatus !== 'error' && <div className="empty-results"><Gem size={24} /><h3>No pieces found just yet.</h3><p>Try a different search or collection.</p><button className="button button-outline" type="button" onClick={() => { setQuery(''); setCategory('All pieces'); setWishlistOnly(false); }}>Clear filters</button></div>}
+          <div className="product-footnote"><span>{visibleProducts.length} {shopifyStatus === 'ready' ? 'Shopify products shown' : 'pieces in this preview'}</span><span>{shopifyStatus === 'ready' ? 'Live catalogue · Checkout by Shopify' : 'All prices and stock are sample data'}</span></div>
         </section>
 
         <section className="editorial-section"><div className="editorial-intro"><p className="eyebrow">THE STORY, IN MOTION</p><h2>Made for the<br /><em>moments between.</em></h2><p>From the first getting-ready song to the last goodbye, these are the details that make a day yours.</p><a className="button button-light" href="#shop">Shop the story <ArrowRight size={16} /></a></div><div className="reel-grid">{[{ title: 'The finishing touch', type: 'A short film is on its way', art: 'reel-one' }, { title: 'In the details', type: 'A close-up is on its way', art: 'reel-two' }, { title: 'A little movement', type: 'A reel is on its way', art: 'reel-three' }].map((item) => <div className={`reel-card ${item.art}`} key={item.title}><div className="reel-icon"><Play size={16} fill="currentColor" /></div><div className="reel-caption"><span>{item.type}</span><b>{item.title}</b></div></div>)}</div><span className="editorial-watermark">N</span></section>
@@ -220,7 +265,7 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, openC
         <section className="story-section section-pad" id="story"><div className="story-mark"><img src="/Logo/logo_1.jpeg" alt="Nayanakriti logo artwork" /></div><div className="story-copy"><p className="eyebrow">A NOTE FROM THE STUDIO</p><h2>Every design<br />has a <em>story.</em></h2><p>Nayanakriti begins with a simple thought: the pieces we choose should feel like us. Rooted in the beauty of Indian adornment and made for the way we live now, our first collection is taking shape one detail at a time.</p><p>We are preparing our opening edit for 2027. Until then, this is a little glimpse of what is to come.</p><a className="text-link" href="#shop">Discover the first edit <ArrowRight size={15} /></a></div></section>
         <section className="studio-note"><Sparkles size={17} /><span>A new chapter in adornment is nearly here.</span><a href="#shop">Stay close <ArrowRight size={14} /></a></section>
       </main>
-      <Footer />
+      <Footer live={shopifyStatus === 'ready'} />
     </div>
   );
 }
@@ -242,7 +287,7 @@ function ProductCard({ product, index, isWishlisted, onWishlist, onOpen, onAdd }
         <button className={`heart-button ${isWishlisted ? 'active' : ''}`} type="button" aria-label={isWishlisted ? `Remove ${product.name} from saved pieces` : `Save ${product.name}`} onClick={(event) => { event.stopPropagation(); onWishlist(); }}><Heart size={17} fill={isWishlisted ? 'currentColor' : 'none'} /></button>
         <button className="quick-add" type="button" disabled={product.inventory === 0} onClick={(event) => { event.stopPropagation(); onAdd(); }}>{product.inventory === 0 ? 'Unavailable' : 'Add to bag'} <Plus size={14} /></button>
       </div>
-      <div className="product-meta"><div><p className="product-category">{product.category}</p><button type="button" className="product-name" onClick={onOpen}>{product.name}</button></div><div className="price-stack"><b>{formatPrice(product.price)}</b>{product.compareAt > product.price && <del>{formatPrice(product.compareAt)}</del>}</div></div><p className="stock-line">{product.inventory > 0 ? `${product.inventory} in this preview` : 'Currently unavailable'}</p>
+      <div className="product-meta"><div><p className="product-category">{product.category}</p><button type="button" className="product-name" onClick={onOpen}>{product.name}</button></div><div className="price-stack"><b>{formatPrice(product.price, product.currencyCode)}</b>{product.compareAt > product.price && <del>{formatPrice(product.compareAt, product.currencyCode)}</del>}</div></div><p className="stock-line">{product.inventory > 0 ? product.source === 'shopify' ? 'Available' : `${product.inventory} in this preview` : 'Currently unavailable'}</p>
     </article>
   );
 }
@@ -263,15 +308,18 @@ function ProductDialog({ product, isWishlisted, onClose, onAdd, onWishlist }: {
   return (
     <div className="modal-backdrop" role="presentation" onClick={onClose}><section className="product-dialog" role="dialog" aria-modal="true" aria-label={product.name} onClick={(event) => event.stopPropagation()}>
       <button className="icon-button dialog-close" type="button" aria-label="Close product details" onClick={onClose}><X size={20} /></button><div className="dialog-media"><MediaPlaceholder product={product} /></div>
-      <div className="dialog-info"><p className="eyebrow">{product.category} · OPENING EDIT</p><h2>{product.name}</h2><div className="dialog-price"><b>{formatPrice(product.price)}</b>{product.compareAt > product.price && <del>{formatPrice(product.compareAt)}</del>}</div><p className="dialog-description">{product.description}</p><p className="detail-label">DETAILS</p><p className="detail-value">{product.material}</p><p className="detail-value">Preview stock: {product.inventory} pieces</p><div className="dialog-actions"><button className="button button-dark" type="button" disabled={product.inventory === 0} onClick={onAdd}>{product.inventory === 0 ? 'Sold out' : 'Add to bag'} <ShoppingBag size={16} /></button><button className={`icon-button save-detail ${isWishlisted ? 'active' : ''}`} type="button" aria-label={isWishlisted ? 'Remove from saved pieces' : 'Save piece'} onClick={onWishlist}><Heart size={19} fill={isWishlisted ? 'currentColor' : 'none'} /></button></div><p className="preview-note"><ShieldAlert size={14} /> Sample product details. Checkout is not enabled in this preview.</p></div>
+      <div className="dialog-info"><p className="eyebrow">{product.category} · {product.source === 'shopify' ? 'SHOPIFY' : 'OPENING EDIT'}</p><h2>{product.name}</h2><div className="dialog-price"><b>{formatPrice(product.price, product.currencyCode)}</b>{product.compareAt > product.price && <del>{formatPrice(product.compareAt, product.currencyCode)}</del>}</div><p className="dialog-description">{product.description}</p><p className="detail-label">DETAILS</p><p className="detail-value">{product.material}</p>{product.source !== 'shopify' && <p className="detail-value">Preview stock: {product.inventory} pieces</p>}<div className="dialog-actions"><button className="button button-dark" type="button" disabled={product.inventory === 0} onClick={onAdd}>{product.inventory === 0 ? 'Sold out' : 'Add to bag'} <ShoppingBag size={16} /></button><button className={`icon-button save-detail ${isWishlisted ? 'active' : ''}`} type="button" aria-label={isWishlisted ? 'Remove from saved pieces' : 'Save piece'} onClick={onWishlist}><Heart size={19} fill={isWishlisted ? 'currentColor' : 'none'} /></button></div><p className="preview-note"><ShieldAlert size={14} /> {product.source === 'shopify' ? 'Checkout and payment are securely handled by Shopify.' : 'Sample product details. Checkout is not enabled in this preview.'}</p></div>
     </section></div>
   );
 }
 
-function CartDrawer({ products, cart, updateCart, onClose }: {
+function CartDrawer({ products, cart, updateCart, checkoutEnabled, checkoutLoading, onCheckout, onClose }: {
   products: Product[];
   cart: CartItem[];
   updateCart: (productId: string, quantity: number) => void;
+  checkoutEnabled: boolean;
+  checkoutLoading: boolean;
+  onCheckout: () => void;
   onClose: () => void;
 }) {
   const items = cart.map((item) => ({ ...item, product: products.find((product) => product.id === item.productId) })).filter((item): item is CartItem & { product: Product } => Boolean(item.product));
@@ -280,8 +328,8 @@ function CartDrawer({ products, cart, updateCart, onClose }: {
     <div className="drawer-backdrop" role="presentation" onClick={onClose}><aside className="cart-drawer" role="dialog" aria-modal="true" aria-label="Shopping bag" onClick={(event) => event.stopPropagation()}>
       <div className="drawer-heading"><div><p className="eyebrow">YOUR EDIT</p><h2>Your bag <span>({items.reduce((sum, item) => sum + item.quantity, 0)})</span></h2></div><button className="icon-button" type="button" aria-label="Close bag" onClick={onClose}><X size={20} /></button></div>
       {items.length === 0 ? <div className="empty-cart"><ShoppingBag size={28} /><h3>A little room for a story.</h3><p>Your bag is waiting for its first piece.</p><button className="button button-dark" type="button" onClick={onClose}>Explore the edit <ArrowRight size={15} /></button></div> : <>
-        <div className="cart-items">{items.map(({ product, quantity }) => <div className="cart-item" key={product.id}><div className="cart-thumb"><MediaPlaceholder product={product} compact /></div><div className="cart-item-info"><span className="product-category">{product.category}</span><b>{product.name}</b><span>{formatPrice(product.price)}</span><div className="quantity-control"><button type="button" aria-label={`Decrease ${product.name} quantity`} onClick={() => updateCart(product.id, quantity - 1)}><Minus size={13} /></button><span>{quantity}</span><button type="button" aria-label={`Increase ${product.name} quantity`} onClick={() => updateCart(product.id, quantity + 1)} disabled={quantity >= product.inventory}><Plus size={13} /></button></div></div><button className="remove-item" type="button" aria-label={`Remove ${product.name}`} onClick={() => updateCart(product.id, 0)}><Trash2 size={15} /></button></div>)}</div>
-        <div className="cart-summary"><div><span>Subtotal</span><b>{formatPrice(subtotal)}</b></div><p>Taxes and delivery are calculated when your store is connected.</p><button className="button button-dark checkout-disabled" type="button" disabled>Checkout unavailable <ArrowRight size={15} /></button><span className="checkout-note"><ShieldAlert size={13} /> Shopify checkout will be enabled after store connection.</span></div>
+        <div className="cart-items">{items.map(({ product, quantity }) => <div className="cart-item" key={product.id}><div className="cart-thumb"><MediaPlaceholder product={product} compact /></div><div className="cart-item-info"><span className="product-category">{product.category}</span><b>{product.name}</b><span>{formatPrice(product.price, product.currencyCode)}</span><div className="quantity-control"><button type="button" aria-label={`Decrease ${product.name} quantity`} onClick={() => updateCart(product.id, quantity - 1)}><Minus size={13} /></button><span>{quantity}</span><button type="button" aria-label={`Increase ${product.name} quantity`} onClick={() => updateCart(product.id, quantity + 1)} disabled={quantity >= product.inventory}><Plus size={13} /></button></div></div><button className="remove-item" type="button" aria-label={`Remove ${product.name}`} onClick={() => updateCart(product.id, 0)}><Trash2 size={15} /></button></div>)}</div>
+        <div className="cart-summary"><div><span>Subtotal</span><b>{formatPrice(subtotal, items[0]?.product.currencyCode)}</b></div><p>{checkoutEnabled ? 'Taxes and delivery are calculated by Shopify at checkout.' : 'Checkout is unavailable until the Shopify Storefront API is configured.'}</p><button className="button button-dark checkout-disabled" type="button" disabled={!checkoutEnabled || checkoutLoading} onClick={onCheckout}>{checkoutLoading ? 'Opening checkout...' : checkoutEnabled ? 'Continue to checkout' : 'Checkout unavailable'} <ArrowRight size={15} /></button><span className="checkout-note"><ShieldAlert size={13} /> {checkoutEnabled ? 'Secure checkout is handled by Shopify.' : 'Shopify checkout will be enabled after store connection.'}</span></div>
       </>}
     </aside></div>
   );
@@ -398,9 +446,9 @@ function ProductEditor({ product, onSave, onClose }: {
   );
 }
 
-function Footer() {
+function Footer({ live }: { live: boolean }) {
   return (
-    <footer className="site-footer"><div className="footer-top"><div className="footer-brand"><Link className="wordmark" to="/"><span>Nayanakriti</span><small>EVERY DESIGN HAS A STORY</small></Link><p>Adornment with a story to tell.<br />Made for the moments that become yours.</p></div><div className="footer-column"><p>EXPLORE</p><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#story">Our story</a></div><div className="footer-column"><p>THE STUDIO</p><a href="#story">Opening in 2027</a><Link to="/shipping-returns">Shipping & returns</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div><div className="footer-social"><p>CONTACT</p><a href="mailto:infokriti011@gmail.com"><span>infokriti011@gmail.com</span><ArrowRight size={14} /></a><small>Instagram will be added after the brand account is verified.</small></div></div><div className="footer-bottom"><span>© 2026 Nayanakriti · Every design has a story</span><span>Preview site · Sample product data · Checkout disabled</span><span>India <span className="footer-dot">·</span> INR ₹</span></div></footer>
+    <footer className="site-footer"><div className="footer-top"><div className="footer-brand"><Link className="wordmark" to="/"><span>Nayanakriti</span><small>EVERY DESIGN HAS A STORY</small></Link><p>Adornment with a story to tell.<br />Made for the moments that become yours.</p></div><div className="footer-column"><p>EXPLORE</p><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#story">Our story</a></div><div className="footer-column"><p>THE STUDIO</p><a href="#story">Opening in 2027</a><Link to="/shipping-returns">Shipping & returns</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div><div className="footer-social"><p>CONTACT</p><a href="mailto:infokriti011@gmail.com"><span>infokriti011@gmail.com</span><ArrowRight size={14} /></a><small>Instagram will be added after the brand account is verified.</small></div></div><div className="footer-bottom"><span>© 2026 Nayanakriti · Every design has a story</span><span>{live ? 'Shopify catalogue · Secure Shopify checkout' : 'Preview site · Sample product data · Checkout disabled'}</span><span>India <span className="footer-dot">·</span> INR ₹</span></div></footer>
   );
 }
 

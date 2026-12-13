@@ -9,7 +9,6 @@ import {
   Gem,
   Heart,
   ImagePlus,
-  Instagram,
   Minus,
   Package,
   Play,
@@ -98,6 +97,7 @@ function App() {
   };
 
   const isAdmin = location.pathname.startsWith('/admin');
+  const isPolicy = ['/privacy', '/terms', '/shipping-returns'].includes(location.pathname);
   const isLocalAdmin = isAdmin && import.meta.env.DEV;
   const sharedProps = { products, cart, wishlist, addToCart, updateCart, toggleWishlist, setProducts, saveProduct, deleteProduct };
 
@@ -109,6 +109,8 @@ function App() {
         ) : (
           <main className="admin-unavailable"><h1>Studio preview unavailable</h1><p>The local Studio is not exposed on the public website.</p><Link className="button button-dark" to="/">Return to storefront</Link></main>
         )
+      ) : isPolicy ? (
+        <PolicyPage path={location.pathname} />
       ) : (
         <Storefront {...sharedProps} openCart={() => setCartOpen(true)} openProduct={setSelectedProduct} />
       )}
@@ -316,6 +318,51 @@ function AdminPage({ products, saveProduct, deleteProduct, onBack, announce }: S
   );
 }
 
+function PolicyPage({ path }: { path: string }) {
+  const policies = {
+    '/privacy': {
+      title: 'Privacy policy',
+      intro: 'This preview website does not collect orders or customer payment details. Browser local storage is used only to remember sample catalogue, bag, and wishlist choices.',
+      sections: [
+        ['Preview data', 'Sample product, bag, and wishlist data stays in the current browser. It is not submitted to a database.'],
+        ['Payments and orders', 'No payment processing or real order collection is enabled. Before launch, Shopify and its applicable privacy terms must govern customer data and checkout.'],
+        ['Launch update required', 'Approved business contact, data retention, analytics, cookies, and customer-data practices must be added before customer use.'],
+      ],
+    },
+    '/terms': {
+      title: 'Terms of use',
+      intro: 'This is a product and brand preview, not an active retail store.',
+      sections: [
+        ['Preview catalogue', 'Product names, prices, inventory, media placeholders, and checkout interactions are sample data and may change.'],
+        ['No purchase agreement', 'No real order, payment, cancellation, or purchase obligation is created by this preview.'],
+        ['Launch update required', 'Approved sale, delivery, cancellation, refund, warranty, and intellectual-property terms must be added before taking orders.'],
+      ],
+    },
+    '/shipping-returns': {
+      title: 'Shipping & returns',
+      intro: 'Shipping and return information will be published before the store accepts real orders.',
+      sections: [
+        ['Shipping', 'Delivery locations, charges, timelines, tracking, and carrier rules have not been configured.'],
+        ['Returns and exchanges', 'Eligibility, reverse-pickup arrangements, refunds, replacements, and damaged-item procedures have not been published.'],
+        ['Launch update required', 'These details must be approved and configured in Shopify before checkout is enabled.'],
+      ],
+    },
+  } as const;
+  const policy = policies[path as keyof typeof policies];
+
+  return (
+    <main className="policy-page">
+      <p className="eyebrow"><span className="eyebrow-line" /> POLICIES</p>
+      <h1>{policy.title}</h1>
+      <p>{policy.intro}</p>
+      {policy.sections.map(([heading, text]) => (
+        <section key={heading}><h2>{heading}</h2><p>{text}</p></section>
+      ))}
+      <Link className="button button-outline" to="/">Return to storefront</Link>
+    </main>
+  );
+}
+
 function SetupRow({ number, title, detail, status }: { number: string; title: string; detail: string; status: string }) {
   return <div className="setup-row"><span className="setup-number">{number}</span><div><b>{title}</b><p>{detail}</p></div><span className="setup-status">{status}</span></div>;
 }
@@ -353,7 +400,7 @@ function ProductEditor({ product, onSave, onClose }: {
 
 function Footer() {
   return (
-    <footer className="site-footer"><div className="footer-top"><div className="footer-brand"><Link className="wordmark" to="/"><span>Nayanakriti</span><small>EVERY DESIGN HAS A STORY</small></Link><p>Adornment with a story to tell.<br />Made for the moments that become yours.</p></div><div className="footer-column"><p>EXPLORE</p><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#story">Our story</a></div><div className="footer-column"><p>THE STUDIO</p><a href="#story">Opening in 2027</a><a href="#shop">First edition</a></div><div className="footer-social"><p>FOLLOW THE STORY</p><a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram size={19} /><span>Instagram</span><ArrowRight size={14} /></a><small>Social links will be updated before launch.</small></div></div><div className="footer-bottom"><span>© 2026 Nayanakriti · Every design has a story</span><span>Preview site · Sample product data · Checkout disabled</span><span>India <span className="footer-dot">·</span> INR ₹</span></div></footer>
+    <footer className="site-footer"><div className="footer-top"><div className="footer-brand"><Link className="wordmark" to="/"><span>Nayanakriti</span><small>EVERY DESIGN HAS A STORY</small></Link><p>Adornment with a story to tell.<br />Made for the moments that become yours.</p></div><div className="footer-column"><p>EXPLORE</p><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#story">Our story</a></div><div className="footer-column"><p>THE STUDIO</p><a href="#story">Opening in 2027</a><Link to="/shipping-returns">Shipping & returns</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div><div className="footer-social"><p>FOLLOW THE STORY</p><small>Official social links will be added after the brand accounts are verified.</small></div></div><div className="footer-bottom"><span>© 2026 Nayanakriti · Every design has a story</span><span>Preview site · Sample product data · Checkout disabled</span><span>India <span className="footer-dot">·</span> INR ₹</span></div></footer>
   );
 }
 

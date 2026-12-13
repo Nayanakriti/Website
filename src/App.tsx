@@ -98,12 +98,17 @@ function App() {
   };
 
   const isAdmin = location.pathname.startsWith('/admin');
+  const isLocalAdmin = isAdmin && import.meta.env.DEV;
   const sharedProps = { products, cart, wishlist, addToCart, updateCart, toggleWishlist, setProducts, saveProduct, deleteProduct };
 
   return (
     <>
       {isAdmin ? (
-        <AdminPage {...sharedProps} onBack={() => navigate('/')} announce={announce} />
+        isLocalAdmin ? (
+          <AdminPage {...sharedProps} onBack={() => navigate('/')} announce={announce} />
+        ) : (
+          <main className="admin-unavailable"><h1>Studio preview unavailable</h1><p>The local Studio is not exposed on the public website.</p><Link className="button button-dark" to="/">Return to storefront</Link></main>
+        )
       ) : (
         <Storefront {...sharedProps} openCart={() => setCartOpen(true)} openProduct={setSelectedProduct} />
       )}
@@ -171,7 +176,6 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, openC
           <button className="icon-button" type="button" aria-label="Search products" onClick={() => setSearchOpen((open) => !open)}><Search size={19} /></button>
           <button className={`icon-button wishlist-nav ${wishlistOnly ? 'is-active' : ''}`} type="button" aria-label="Show wishlist" onClick={() => { setWishlistOnly((value) => !value); scrollToShop(); }}><Heart size={19} /><span className="tiny-count">{wishlist.length}</span></button>
           <button className="icon-button bag-button" type="button" aria-label={`Open bag, ${cartCount} items`} onClick={openCart}><ShoppingBag size={19} /><span className="tiny-count">{cartCount}</span></button>
-          <Link className="admin-link" to="/admin">Studio <ArrowDownRight size={14} /></Link>
         </div>
       </header>
       {searchOpen && (
@@ -349,7 +353,7 @@ function ProductEditor({ product, onSave, onClose }: {
 
 function Footer() {
   return (
-    <footer className="site-footer"><div className="footer-top"><div className="footer-brand"><Link className="wordmark" to="/"><span>Nayanakriti</span><small>EVERY DESIGN HAS A STORY</small></Link><p>Adornment with a story to tell.<br />Made for the moments that become yours.</p></div><div className="footer-column"><p>EXPLORE</p><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#story">Our story</a></div><div className="footer-column"><p>THE STUDIO</p><Link to="/admin">Preview admin</Link><a href="#story">Opening in 2027</a><a href="#shop">First edition</a></div><div className="footer-social"><p>FOLLOW THE STORY</p><a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram size={19} /><span>Instagram</span><ArrowRight size={14} /></a><small>Social links will be updated before launch.</small></div></div><div className="footer-bottom"><span>© 2026 Nayanakriti · Every design has a story</span><span>Preview site · Sample product data · Checkout disabled</span><span>India <span className="footer-dot">·</span> INR ₹</span></div></footer>
+    <footer className="site-footer"><div className="footer-top"><div className="footer-brand"><Link className="wordmark" to="/"><span>Nayanakriti</span><small>EVERY DESIGN HAS A STORY</small></Link><p>Adornment with a story to tell.<br />Made for the moments that become yours.</p></div><div className="footer-column"><p>EXPLORE</p><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#story">Our story</a></div><div className="footer-column"><p>THE STUDIO</p><a href="#story">Opening in 2027</a><a href="#shop">First edition</a></div><div className="footer-social"><p>FOLLOW THE STORY</p><a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram size={19} /><span>Instagram</span><ArrowRight size={14} /></a><small>Social links will be updated before launch.</small></div></div><div className="footer-bottom"><span>© 2026 Nayanakriti · Every design has a story</span><span>Preview site · Sample product data · Checkout disabled</span><span>India <span className="footer-dot">·</span> INR ₹</span></div></footer>
   );
 }
 

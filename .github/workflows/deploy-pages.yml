@@ -35,6 +35,9 @@ jobs:
         env:
           VITE_SHOPIFY_STORE_DOMAIN: ${{ vars.SHOPIFY_STORE_DOMAIN }}
           VITE_SHOPIFY_STOREFRONT_ACCESS_TOKEN: ${{ secrets.SHOPIFY_STOREFRONT_ACCESS_TOKEN }}
+          VITE_SHOPIFY_API_VERSION: ${{ vars.SHOPIFY_API_VERSION }}
+          VITE_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID: ${{ vars.SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID }}
+          VITE_ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
 
       - name: Configure Pages files
         run: |

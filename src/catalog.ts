@@ -1,6 +1,22 @@
-import { readJson, writeJson } from './storage';
+import { readJson, removeJson, writeJson } from './storage';
 
 export type MediaType = 'photo' | 'video' | 'reel';
+
+export type ProductVariant = {
+  id: string;
+  title: string;
+  price: number;
+  compareAt: number;
+  currencyCode: string;
+  inventory: number;
+  availableForSale: boolean;
+  selectedOptions: Array<{ name: string; value: string }>;
+};
+
+export type ProductOption = {
+  name: string;
+  values: string[];
+};
 
 export type Product = {
   id: string;
@@ -19,6 +35,10 @@ export type Product = {
   featured: boolean;
   published: boolean;
   art: string;
+  /** Shopify variants (id = purchasable variant). Absent in preview mode. */
+  variants?: ProductVariant[];
+  /** Purchasable option axes, e.g. Size. Absent in preview mode. */
+  options?: ProductOption[];
 };
 
 export type CartItem = {
@@ -95,12 +115,7 @@ export const seedProducts: Product[] = [
 ];
 
 function readStorage<T>(key: string, fallback: T): T {
-  try {
-    const stored = window.localStorage.getItem(key);
-    return stored ? (JSON.parse(stored) as T) : fallback;
-  } catch {
-    return fallback;
-  }
+  return readJson<T>(key, fallback);
 }
 
 export function loadProducts(): Product[] {
@@ -109,25 +124,29 @@ export function loadProducts(): Product[] {
 }
 
 export function saveProducts(products: Product[]) {
-  window.localStorage.setItem(productKey, JSON.stringify(products));
+  writeJson(productKey, products);
 }
 
 export function loadCart(): CartItem[] {
   const items = readStorage<CartItem[]>(cartKey, []);
-  return Array.isArray(items) ? items : [];
+  return Array.isArray(items) ? items.filter(isValidCartItem) : [];
 }
 
 export function saveCart(items: CartItem[]) {
-  window.localStorage.setItem(cartKey, JSON.stringify(items));
+  writeJson(cartKey, items.filter(isValidCartItem));
+}
+
+function isValidCartItem(item: CartItem): boolean {
+  return Boolean(item && typeof item.productId === 'string' && item.productId && Number.isFinite(item.quantity) && item.quantity > 0);
 }
 
 export function loadWishlist(): string[] {
   const ids = readStorage<string[]>(wishlistKey, []);
-  return Array.isArray(ids) ? ids : [];
+  return Array.isArray(ids) ? ids.filter((id) => typeof id === 'string') : [];
 }
 
 export function saveWishlist(ids: string[]) {
-  window.localStorage.setItem(wishlistKey, JSON.stringify(ids));
+  writeJson(wishlistKey, ids);
 }
 
 export function formatPrice(price: number, currencyCode = 'INR') {
@@ -149,9 +168,7 @@ export function saveCustomer(customer: Customer) {
 }
 
 export function clearCustomer() {
-  try {
-    window.localStorage.removeItem(customerKey);
-  } catch {}
+  removeJson(customerKey);
 }
 
 /* ---------- Orders ---------- */
@@ -216,4 +233,19 @@ export function updateOrderStatus(orderId: string, status: OrderStatus) {
 
 export function loadOrdersForCustomer(customerId: string): Order[] {
   return loadOrders().filter((order) => order.customerId === customerId);
+}
+
+export function loadOrdersByEmail(customerEmail: string): Order[] {
+  return loadOrders().filter((order) => order.customerEmail.toLowerCase() === customerEmail.toLowerCase().trim());
+}
+
+export function reduceProductInventory(products: Product[], cart: CartItem[]): Product[] {
+  return products.map((product) => {
+    const cartItem = cart.find((item) => item.productId === product.id);
+    if (!cartItem) return product;
+    return {
+      ...product,
+      inventory: Math.max(0, product.inventory - cartItem.quantity),
+    };
+  });
 }

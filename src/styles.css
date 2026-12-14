@@ -540,3 +540,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Variant / quantity picker, account dialog, password recovery */
+.variant-picker { margin-top: 14px; }
+.variant-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.variant-options button { min-height: 36px; padding: 0 14px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 11px; font-weight: 600; cursor: pointer; }
+.variant-options button.selected { border-color: var(--ink); background: var(--ink); color: var(--paper-light); }
+.quantity-row { display: flex; align-items: center; gap: 14px; margin: 18px 0 4px; }
+.quantity-row .detail-label { margin: 0; }
+.stock-note { color: var(--muted); font-size: 10px; }
+.dialog-switch { margin-top: 1rem; font-size: 0.875rem; color: #666; }
+.dialog-switch button { background: none; border: none; color: #b8802a; cursor: pointer; font-weight: 600; padding: 0; font-size: inherit; }
+.account-orders { display: grid; gap: 10px; margin: 10px 0 18px; }
+.account-order { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.account-order small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }

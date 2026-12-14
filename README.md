@@ -21,17 +21,24 @@ For GitHub Pages deployments, add repository Actions variable `SHOPIFY_STORE_DOM
 
 ## Included in this preview
 
-- Product browsing, collection filters, search, sorting, product detail dialog, wishlist, and a stock-aware shopping bag.
-- Product photo, video, and reel placeholder treatments; the admin editor accepts public media URLs.
-- A separate `/admin` screen for adding, editing, publishing, and removing sample products.
+- Product browsing (all variants, paginated catalogue), collection filters, search, sorting, product detail dialog with variant + quantity picker, wishlist, and a stock-aware shopping bag.
+- Product photo and video/reel media from Shopify; the local preview editor accepts public media URLs.
+- Customer accounts: sign-in/sign-up, password recovery, saved session, and order history. New stores use Shopify's Customer Account API (redirect to Shopify, back via `/account/callback`); legacy classic accounts use Storefront API tokens.
+- A separate `/admin` studio (password from `VITE_ADMIN_PASSWORD`). In preview mode it edits the local sample catalogue; once Shopify is connected it becomes read-only and links to Shopify Admin, where products, orders and payouts are managed.
 - Responsive layouts for storefront and admin.
 
-The sample catalogue, cart, and wishlist are stored in the current browser's `localStorage`. This is a front-end preview, not a production commerce system. The admin screen has no authentication and must not be exposed as a real back office. Checkout is intentionally disabled; this app does not collect payment details, customer data, or live orders.
+Without Shopify variables the site runs as a preview: sample catalogue in `localStorage`, preview checkout creating local orders (visible in `/admin` → Orders), and no payments. Bank/payment details never touch this codebase — payouts are configured entirely inside Shopify (below).
 
-## Before launch
+## Go live (bank account + paid Shopify plan)
 
-1. Create a Shopify development store from the Shopify Partner account. Use Shopify Admin for real products, inventory, customer accounts, policies, fulfilment, and order management.
-2. Replace all sample products, prices, stock, copy, and media with approved brand content.
-3. Configure the public Storefront API variables described above. Never put a Shopify Admin API secret in browser code. Use Shopify's hosted checkout for payments after the payment provider and bank details are configured in Shopify.
-4. Configure shipping, tax, returns, privacy, terms, and contact information in Shopify before taking orders.
-5. Confirm the custom domain `www.nayanakriti.com` is resolving to GitHub Pages and HTTPS is enabled in repository Pages settings.
+The code needs no changes after these Shopify-side steps — just set the env vars and redeploy:
+
+1. **Choose a paid Shopify plan** (Settings → Plan) so hosted checkout, payments and customer accounts unlock.
+2. **Add your bank account for payouts**: Shopify Admin → Settings → Payments → activate Shopify Payments (or connect Razorpay/another gateway), complete identity verification, and add the bank account that receives payouts. Configure shipping zones/rates (Settings → Shipping and delivery), taxes (Settings → Taxes and duties), and returns.
+3. **Add the real catalogue** in Shopify Admin (products, variants, prices, inventory, photos/videos). Tag a product `featured` to pin it first; set product type/tags to Earrings/Necklaces/Sets/Bangles/Rings for collection filters.
+4. **Create a public Storefront API token**: Settings → Headless → enable Storefront API access with product, inventory and cart/checkout scopes. Copy the domain + token into `.env.local` (see `.env.example`).
+5. **Customer accounts (new stores)**: Settings → Customer accounts → use new customer accounts; then Apps → Develop apps → create a Customer Account API app, copy its Client ID to `VITE_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID`, and register redirect URI `https://www.nayanakriti.com/account/callback` (plus your preview origin while testing). Legacy stores work without this via classic customer tokens.
+6. **Set the studio password** `VITE_ADMIN_PASSWORD`, then deploy: locally `npm run build`, or for GitHub Pages add repo variable `SHOPIFY_STORE_DOMAIN` and secrets `SHOPIFY_STOREFRONT_ACCESS_TOKEN` + `ADMIN_PASSWORD` (optional vars: `SHOPIFY_API_VERSION`, `SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID`) and rerun **Deploy to GitHub Pages**.
+7. **Policies**: review Privacy/Terms/Shipping pages (they switch to live wording automatically once the catalogue loads) and mirror them in Shopify Admin → Settings → Policies.
+
+Once the Storefront API variables are present and the build redeploys, the storefront loads the live catalogue, the bag checks out through Shopify's hosted checkout (payments settle to your bank via Shopify Payments), customers see their Shopify orders under their account, and `/admin` becomes a read-only status view.

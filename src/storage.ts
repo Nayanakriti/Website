@@ -5,9 +5,25 @@ type Storage = {
 };
 
 const browserStorage: Storage = {
-  getItem: (key) => window.localStorage.getItem(key),
-  setItem: (key, value) => window.localStorage.setItem(key, value),
-  removeItem: (key) => window.localStorage.removeItem(key),
+  getItem: (key) => {
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  setItem: (key, value) => {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch {
+      // Private browsing / quota errors: storage is best-effort only.
+    }
+  },
+  removeItem: (key) => {
+    try {
+      window.localStorage.removeItem(key);
+    } catch {}
+  },
 };
 
 export function readJson<T>(key: string, fallback: T, storage: Storage = browserStorage): T {
@@ -21,4 +37,8 @@ export function readJson<T>(key: string, fallback: T, storage: Storage = browser
 
 export function writeJson<T>(key: string, value: T, storage: Storage = browserStorage): void {
   storage.setItem(key, JSON.stringify(value));
+}
+
+export function removeJson(key: string, storage: Storage = browserStorage): void {
+  storage.removeItem(key);
 }

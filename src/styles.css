@@ -558,11 +558,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 /* Ticker, price sub-categories, coming-soon collections and the care session */
 section[id] { scroll-margin-top: 96px; }
 .ticker { overflow: hidden; color: #f5eddd; background: #2f443a; border-top: 1px solid rgba(255, 255, 255, .16); }
-.ticker-track { display: flex; width: max-content; animation: ticker 34s linear infinite; }
-.ticker-group { display: flex; align-items: center; }
+.ticker-track { display: flex; align-items: center; flex-wrap: wrap; width: 100%; animation: none; }
+.ticker-group { display: flex; align-items: center; flex-wrap: wrap; }
 .ticker-group span { display: inline-flex; align-items: center; gap: 22px; padding: 11px 22px 11px 0; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
 .ticker-group i { width: 4px; height: 4px; border-radius: 50%; background: #d8bd85; }
-@keyframes ticker { to { transform: translateX(-50%); } }
+.ticker-endspace { flex: 0 0 clamp(48px, 10vw, 140px); align-self: stretch; }
 .product-media .jewel-art, .media-image { transition: transform .55s ease; }
 .product-media:hover .jewel-art, .product-media:hover .media-image { transform: scale(1.04); }
 
@@ -700,8 +700,7 @@ section[id] { scroll-margin-top: 96px; }
 /* Signature details: rotating seal, asymmetric collections, newly-crafted band, footer wordmark */
 .hero-seal { position: absolute; z-index: 2; bottom: -38px; left: -52px; width: 132px; rotate: -8deg; opacity: .95; }
 .hero-seal svg { width: 100%; height: auto; overflow: visible; animation: seal-rotate 32s linear infinite; }
-.hero-seal text { fill: #6f5a36; font-size: 8.2px; font-weight: 600; letter-spacing: 2.2px; }
-.hero-seal path:last-child { fill: #a8782d; }
+.hero-seal path { fill: #a8782d; }
 @keyframes seal-rotate { to { transform: rotate(360deg); } }
 
 .category-number { position: absolute; z-index: 2; top: 12px; left: 13px; color: currentColor; font-size: 8px; letter-spacing: .12em; opacity: .68; }

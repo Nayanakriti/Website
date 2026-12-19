@@ -9,6 +9,8 @@ import {
   Gem,
   Heart,
   ImagePlus,
+  LockKeyhole,
+  Mail,
   Minus,
   Package,
   Play,
@@ -16,10 +18,12 @@ import {
   Search,
   Settings,
   ShieldAlert,
+  ShieldCheck,
   ShoppingBag,
   Sparkles,
   Trash2,
   User,
+  Users,
   Video,
   X,
 } from 'lucide-react';
@@ -38,12 +42,14 @@ import {
   saveWishlist,
   clearCustomer,
   createOrderFromCart,
+  tierOf,
   updateOrderStatus,
   type CartItem,
   type Customer,
   type MediaType,
   type Order,
   type OrderStatus,
+  type PriceTier,
   type Product,
 } from './catalog';
 import {
@@ -68,6 +74,69 @@ import {
 } from './shopify';
 
 const categories = ['All pieces', 'Earrings', 'Necklaces', 'Sets', 'Bangles', 'Rings'];
+type PriceTierFilter = 'all' | PriceTier;
+type ComingSoonCollection = { id: string; name: string; note: string; description: string; art: string; icon: 'men' | 'couple' | 'bridal' };
+
+const comingSoonCollections: ComingSoonCollection[] = [
+  { id: 'mens', name: "Men's Collection", note: 'For everyday strength', description: "Designed for the way men actually wear jewellery — subtle chains, bold bands and pieces that move with the day. The first men's edit is being finalised with the same hand-finishing standard as the rest of the house.", art: 'soon-men', icon: 'men' },
+  { id: 'couple', name: 'Couple Collection', note: 'Made to be shared', description: 'Matching and complementary pieces for two — pendants, rings and sets designed to be worn together, with a finish that stays polished through everyday moments.', art: 'soon-couple', icon: 'couple' },
+  { id: 'bridal', name: 'Bridal Sets', note: 'A celebration in full', description: 'Statement bridal sets, layering pieces and finishing accessories for weddings and engagements. Couture-level detailing is being developed for our next release.', art: 'soon-bridal', icon: 'bridal' },
+];
+
+type CareTopic = {
+  id: string;
+  label: string;
+  kicker: string;
+  title: string;
+  intro: string;
+  steps: Array<{ title: string; text: string }>;
+  tip: { title: string; text: string };
+};
+
+const careTopics: CareTopic[] = [
+  {
+    id: 'daily',
+    label: 'Everyday care',
+    kicker: 'THE 10-SECOND RITUAL',
+    title: 'Wear it, enjoy it, wipe it.',
+    intro: 'A little routine after each wear keeps the finish bright and the surface free of dulling build-up. Imitation jewellery is designed to be worn often — the key is keeping moisture, perfume and friction away from the plating.',
+    steps: [
+      { title: 'Wipe after wearing', text: 'Use a soft, dry microfiber cloth to remove fingerprints, oil and perfume residue. One gentle pass is enough; avoid rubbing hard over stones or settings.' },
+      { title: 'Keep it dry', text: 'Remove pieces before showering, swimming, exercising, sleeping and handwashing. Water, sweat and soap can dull the plating and loosen stones over time.' },
+      { title: 'Avoid beauty products', text: 'Apply perfume, lotion, sunscreen and hair products first, let them dry, then put jewellery on. Chemicals and alcohol can attack the finish.' },
+      { title: 'Handle with clean hands', text: 'Oils from fingers and friction from bags, doors or workout gear add wear. When in doubt, place the piece down rather than carrying it loosely.' },
+    ],
+    tip: { title: 'The shine habit', text: 'A quick dry wipe before storing is the simplest way to keep imitation jewellery looking new. Make it the last step of your getting-ready or night-time routine.' },
+  },
+  {
+    id: 'storage',
+    label: 'Storage & packing',
+    kicker: 'STORE IT LIKE A SMALL HEIRLOOM',
+    title: 'One piece, its own soft home.',
+    intro: 'Tangling and scratches usually happen in storage, not on the body. Separate pockets and a dry, temperature-stable place protect the finish and keep chains from kinking.',
+    steps: [
+      { title: 'Use the original pouch or box', text: 'Keep pieces in their soft pouch or a lined box with individual compartments. If you have lost the pouch, a small zippered pouch with a soft lining works well.' },
+      { title: 'Separate chains and dangling pieces', text: 'Close clasps, fasten earrings and lay chains flat or coil them loosely. Avoid tight knots and hanging long chains on sharp hooks.' },
+      { title: 'Choose a dry, stable spot', text: 'Store away from the bathroom, kitchen and direct sunlight. Humidity and heat can accelerate tarnish and soften adhesives.' },
+      { title: 'Add humidity protection when needed', text: 'A small silica gel packet in a storage box helps in humid climates. Replace it when it stops absorbing, and never place it directly against the jewellery.' },
+    ],
+    tip: { title: 'Travel rule', text: 'Pack jewellery in a separate pouch inside your bag, not loose among other accessories. A small travel pouch keeps chains from catching on clothing or zips.' },
+  },
+  {
+    id: 'finish',
+    label: 'Polish & repair',
+    kicker: 'RECOVERING THE FINISH',
+    title: 'Gentle care, realistic expectations.',
+    intro: 'Most dullness is surface build-up, not damage. Clean gently, polish with a soft cloth, and avoid aggressive methods that can wear plating or loosen stones. Imitation jewellery may tarnish with time — proper care slows the process.',
+    steps: [
+      { title: 'Clean with mild soap only if needed', text: 'For stubborn spots, use a soft cloth dampened with lukewarm water and a drop of mild soap. Work quickly, rinse the cloth rather than the piece, and dry immediately.' },
+      { title: 'Polish with a soft cloth', text: 'Buff gently with a dry microfiber or jewellery cloth. Do not use abrasive polishes, toothpaste, baking soda or steel wool on plated surfaces.' },
+      { title: 'Keep chemicals away', text: 'Avoid ultrasonic cleaners, steam, bleach, ammonia and harsh dip solutions. These can damage stones, glue and the base metal plating.' },
+      { title: 'Check settings and clasps', text: 'Look for loose stones or worn clasps. Have repairs done by a jeweller who understands imitation or plated pieces; do not re-tip or re-plate at home.' },
+    ],
+    tip: { title: 'When to stop DIY', text: 'If a stone is loose, a clasp is bent, or the base metal is exposed, stop cleaning and seek professional repair. Early attention prevents further damage.' },
+  },
+];
 
 function App() {
   const location = useLocation();
@@ -389,7 +458,7 @@ function App() {
   };
 
   const isPolicy = ['/privacy', '/terms', '/shipping-returns'].includes(location.pathname);
-  const sharedProps = { products, cart, wishlist, addToCart, updateCart, toggleWishlist, setProducts, saveProduct, deleteProduct, login, logout, isAuthenticated, currentCustomer, customerLogin, customerSignup, customerLogout, customerRecover };
+  const sharedProps = { products, cart, wishlist, addToCart, updateCart, toggleWishlist, setProducts, saveProduct, deleteProduct, login, logout, isAuthenticated, currentCustomer, customerLogin, customerSignup, customerLogout, customerRecover, announce };
 
   return (
     <>
@@ -433,6 +502,7 @@ type SharedProps = {
   products: Product[];
   cart: CartItem[];
   wishlist: string[];
+  announce: (message: string) => void;
   addToCart: (product: Product, quantity?: number) => void;
   updateCart: (productId: string, quantity: number) => void;
   toggleWishlist: (productId: string) => void;
@@ -449,7 +519,7 @@ type SharedProps = {
   customerRecover: (email: string) => Promise<void>;
 };
 
-function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopifyStatus, shopifyError, shopifyProfile, openCart, openProduct, currentCustomer, customerLogin, customerSignup, customerLogout, customerRecover }: SharedProps & {
+function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopifyStatus, shopifyError, shopifyProfile, openCart, openProduct, currentCustomer, customerLogin, customerSignup, customerLogout, customerRecover, announce }: SharedProps & {
   shopifyStatus: 'preview' | 'loading' | 'ready' | 'error';
   shopifyError: string;
   shopifyProfile: ShopifyCustomerProfile | null;
@@ -461,17 +531,22 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopi
   const [category, setCategory] = useState('All pieces');
   const [sortBy, setSortBy] = useState('featured');
   const [wishlistOnly, setWishlistOnly] = useState(false);
+  const [tierFilter, setTierFilter] = useState<PriceTierFilter>('all');
+  const [comingSoon, setComingSoon] = useState<ComingSoonCollection | null>(null);
   const [customerDialogOpen, setCustomerDialogOpen] = useState(false);
   const [accountDialogOpen, setAccountDialogOpen] = useState(false);
   const live = shopifyStatus === 'ready';
   const published = products.filter((product) => product.published);
   const availableCategories = Array.from(new Set(['All pieces', ...categories.slice(1), ...published.map((product) => product.category)]));
+  const premiumCount = published.filter((product) => tierOf(product) === 'premium').length;
+  const affordableCount = published.filter((product) => tierOf(product) === 'affordable').length;
   const visibleProducts = useMemo(() => {
     const filtered = published.filter((product) => {
       const matchesCategory = category === 'All pieces' || product.category === category;
       const matchesQuery = `${product.name} ${product.category} ${product.material}`.toLowerCase().includes(query.toLowerCase());
       const matchesWishlist = !wishlistOnly || wishlist.includes(product.id);
-      return matchesCategory && matchesQuery && matchesWishlist;
+      const matchesTier = tierFilter === 'all' || tierOf(product) === tierFilter;
+      return matchesCategory && matchesQuery && matchesWishlist && matchesTier;
     });
     return [...filtered].sort((a, b) => {
       if (sortBy === 'price-low') return a.price - b.price;
@@ -479,16 +554,30 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopi
       if (sortBy === 'name') return a.name.localeCompare(b.name);
       return Number(b.featured) - Number(a.featured);
     });
-  }, [published, category, query, sortBy, wishlistOnly, wishlist]);
+  }, [published, category, query, sortBy, wishlistOnly, wishlist, tierFilter]);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const scrollToShop = () => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
+  const clearFilters = () => { setQuery(''); setCategory('All pieces'); setWishlistOnly(false); setTierFilter('all'); };
+  const joinWaitlist = (email: string, collectionName: string) => {
+    try {
+      const key = 'nayanakriti.waitlist.v1';
+      const raw = localStorage.getItem(key);
+      const list = raw ? (JSON.parse(raw) as string[]) : [];
+      if (Array.isArray(list) && !list.includes(email)) {
+        list.push(email);
+        localStorage.setItem(key, JSON.stringify(list));
+      }
+    } catch {}
+    setComingSoon(null);
+    announce(`You're on the list for ${collectionName}.`);
+  };
 
   return (
     <div className="store-page">
       <div className="announcement"><span>THE FIRST EDITION</span><i /> {live ? 'Now open · Secure checkout by Shopify' : 'Thoughtful adornment, arriving soon'} <i /><span>MADE TO BE KEPT</span></div>
       <header className="site-header">
         <Link className="wordmark" to="/" aria-label="Nayanakriti home"><span>Nayanakriti</span><small>EVERY DESIGN HAS A STORY</small></Link>
-        <nav className="main-nav" aria-label="Main navigation"><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#story">Our story</a></nav>
+        <nav className="main-nav" aria-label="Main navigation"><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#care">Care</a><a href="#story">Our story</a></nav>
         <div className="header-actions">
           <button className="icon-button" type="button" aria-label="Search products" onClick={() => setSearchOpen((open) => !open)}><Search size={19} /></button>
           {currentCustomer ? (
@@ -510,6 +599,8 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopi
           <div className="hero-art-wrap"><div className="hero-art-frame"><img src="/Logo/logo_1.jpeg" alt="Nayanakriti's gold eye and jewellery brand emblem" /><span className="frame-number">01 / THE BEGINNING</span></div><span className="hero-side-label">BEAUTY · TRADITION · ELEGANCE</span></div>
         </section>
 
+        <div className="ticker" aria-hidden="true"><div className="ticker-track">{Array.from({ length: 2 }).map((_, copy) => <div className="ticker-group" key={copy}>{['Premium pieces', 'Affordable everyday pieces', "Men's collection", 'Couple collection', 'Bridal sets', 'Care session'].map((item) => <span key={`${copy}-${item}`}>{item}<i /></span>)}</div>)}</div></div>
+
         <section className="category-section section-pad" id="collections">
           <div className="section-heading"><div><p className="eyebrow">A PLACE FOR EVERY MOOD</p><h2>Find your <em>feeling.</em></h2></div><a className="text-link" href="#shop">All collections <ArrowRight size={15} /></a></div>
           <div className="category-grid">
@@ -524,27 +615,144 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopi
               </button>
             ))}
           </div>
+          <div className="price-band">
+            <div className="section-heading price-band-heading"><div><p className="eyebrow">TWO WAYS TO WEAR IT</p><h2>Choose your <em>register.</em></h2></div><p className="muted-copy">Premium pieces are made for presence; affordable pieces are made for every day. Both live under the same standards.</p></div>
+            <div className="price-grid">
+              <button className="price-card premium" type="button" onClick={() => { setTierFilter('premium'); scrollToShop(); }}>
+                <span className="price-card-top"><span className="price-kicker"><Sparkles size={13} /> PREMIUM</span><span className="price-arrow"><ArrowRight size={16} /></span></span>
+                <b>Premium pieces</b>
+                <p>Heirloom silhouettes and statement finishes, priced for the occasions that deserve a little more.</p>
+                <span className="price-card-foot">{premiumCount} {premiumCount === 1 ? 'piece' : 'pieces'} in the opening edit</span>
+              </button>
+              <button className="price-card affordable" type="button" onClick={() => { setTierFilter('affordable'); scrollToShop(); }}>
+                <span className="price-card-top"><span className="price-kicker"><Gem size={13} /> AFFORDABLE</span><span className="price-arrow"><ArrowRight size={16} /></span></span>
+                <b>Everyday pieces</b>
+                <p>Easy-to-wear staples and thoughtful accents for the moments in between — polished, practical and always made to be kept.</p>
+                <span className="price-card-foot">{affordableCount} {affordableCount === 1 ? 'piece' : 'pieces'} in the opening edit</span>
+              </button>
+            </div>
+          </div>
         </section>
 
         <section className="product-section section-pad" id="shop">
           <div className="section-heading product-heading"><div><p className="eyebrow">THE FIRST EDITION</p><h2>New, with <em>meaning.</em></h2></div><p className="muted-copy">A small opening edit. More stories are on their way.</p></div>
-          <div className="shop-toolbar"><div className="category-tabs" role="tablist" aria-label="Filter by collection">{availableCategories.map((item) => <button key={item} type="button" role="tab" aria-selected={category === item} className={category === item ? 'selected' : ''} onClick={() => { setCategory(item); setWishlistOnly(false); }}>{item}</button>)}</div><div className="shop-controls"><button className={`filter-button ${wishlistOnly ? 'selected' : ''}`} type="button" onClick={() => setWishlistOnly((value) => !value)}><Heart size={15} /> Saved <span>{wishlist.length}</span></button><label className="sort-select"><span>Sort</span><select aria-label="Sort products" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option></select><ChevronDown size={14} /></label></div></div>
-          {(query || wishlistOnly) && <div className="filter-summary">{wishlistOnly ? 'Showing your saved pieces' : `Results for “${query}”`}<button type="button" onClick={() => { setQuery(''); setWishlistOnly(false); }}>Clear <X size={13} /></button></div>}
+          <div className="shop-toolbar"><div className="tier-tabs" role="group" aria-label="Filter by price tier"><button type="button" aria-pressed={tierFilter === 'all'} className={tierFilter === 'all' ? 'selected' : ''} onClick={() => setTierFilter('all')}>All <span>{published.length}</span></button><button type="button" aria-pressed={tierFilter === 'premium'} className={tierFilter === 'premium' ? 'selected' : ''} onClick={() => setTierFilter('premium')}>Premium <span>{premiumCount}</span></button><button type="button" aria-pressed={tierFilter === 'affordable'} className={tierFilter === 'affordable' ? 'selected' : ''} onClick={() => setTierFilter('affordable')}>Affordable <span>{affordableCount}</span></button></div><div className="shop-controls"><button className={`filter-button ${wishlistOnly ? 'selected' : ''}`} type="button" onClick={() => setWishlistOnly((value) => !value)}><Heart size={15} /> Saved <span>{wishlist.length}</span></button><label className="sort-select"><span>Sort</span><select aria-label="Sort products" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option></select><ChevronDown size={14} /></label></div></div>
+          <div className="shop-subtoolbar"><div className="category-tabs" role="tablist" aria-label="Filter by collection">{availableCategories.map((item) => <button key={item} type="button" role="tab" aria-selected={category === item} className={category === item ? 'selected' : ''} onClick={() => { setCategory(item); setWishlistOnly(false); }}>{item}</button>)}</div><p className="tier-note">{tierFilter === 'all' ? 'All pieces' : tierFilter === 'premium' ? 'Premium: heirloom silhouettes' : 'Affordable: everyday staples'}</p></div>
+          {(query || wishlistOnly || tierFilter !== 'all') && <div className="filter-summary">{wishlistOnly ? 'Showing your saved pieces' : `Results for “${query || (tierFilter === 'premium' ? 'premium pieces' : 'affordable pieces')}”`}<button type="button" onClick={clearFilters}>Clear <X size={13} /></button></div>}
           {shopifyStatus === 'loading' && <p className="shopify-status" role="status">Loading products from Shopify...</p>}
           {shopifyStatus === 'error' && <p className="shopify-status error" role="alert">Shopify catalogue could not be loaded. {shopifyError}</p>}
           <div className="product-grid">{visibleProducts.map((product, index) => <ProductCard key={product.id} product={product} index={index} isWishlisted={wishlist.includes(product.id)} onWishlist={() => toggleWishlist(product.id)} onOpen={() => openProduct(product)} onAdd={() => addToCart(product)} />)}</div>
-          {visibleProducts.length === 0 && shopifyStatus !== 'loading' && shopifyStatus !== 'error' && <div className="empty-results"><Gem size={24} /><h3>No pieces found just yet.</h3><p>Try a different search or collection.</p><button className="button button-outline" type="button" onClick={() => { setQuery(''); setCategory('All pieces'); setWishlistOnly(false); }}>Clear filters</button></div>}
+          {visibleProducts.length === 0 && shopifyStatus !== 'loading' && shopifyStatus !== 'error' && <div className="empty-results"><Gem size={24} /><h3>No pieces found just yet.</h3><p>Try a different search, collection or price tier.</p><button className="button button-outline" type="button" onClick={clearFilters}>Clear filters</button></div>}
           <div className="product-footnote"><span>{visibleProducts.length} {shopifyStatus === 'ready' ? 'Shopify products shown' : 'pieces in this preview'}</span><span>{shopifyStatus === 'ready' ? 'Live catalogue · Checkout by Shopify' : 'All prices and stock are sample data'}</span></div>
+        </section>
+
+        <section className="soon-section section-pad" id="coming-soon">
+          <div className="section-heading"><div><p className="eyebrow">ON THE HORIZON</p><h2>More to <em>come.</em></h2></div><span className="soon-note">Join the list for first access <ArrowRight size={14} /></span></div>
+          <div className="soon-grid">
+            {comingSoonCollections.map((collection) => {
+              const Icon = collection.icon === 'men' ? Users : collection.icon === 'couple' ? Heart : Gem;
+              return (
+                <button className="soon-card" type="button" key={collection.id} onClick={() => setComingSoon(collection)}>
+                  <span className={`soon-art ${collection.art}`}><Icon size={30} strokeWidth={1.1} /><i /></span>
+                  <span className="soon-label"><b>{collection.name}</b><small>{collection.note}</small><ArrowRight size={15} /></span>
+                  <span className="soon-badge">Coming soon</span>
+                </button>
+              );
+            })}
+          </div>
         </section>
 
         <section className="editorial-section"><div className="editorial-intro"><p className="eyebrow">THE STORY, IN MOTION</p><h2>Made for the<br /><em>moments between.</em></h2><p>From the first getting-ready song to the last goodbye, these are the details that make a day yours.</p><a className="button button-light" href="#shop">Shop the story <ArrowRight size={16} /></a></div><div className="reel-grid">{[{ title: 'The finishing touch', type: 'A short film is on its way', art: 'reel-one' }, { title: 'In the details', type: 'A close-up is on its way', art: 'reel-two' }, { title: 'A little movement', type: 'A reel is on its way', art: 'reel-three' }].map((item) => <div className={`reel-card ${item.art}`} key={item.title}><div className="reel-icon"><Play size={16} fill="currentColor" /></div><div className="reel-caption"><span>{item.type}</span><b>{item.title}</b></div></div>)}</div><span className="editorial-watermark">N</span></section>
 
         <section className="story-section section-pad" id="story"><div className="story-mark"><img src="/Logo/logo_1.jpeg" alt="Nayanakriti logo artwork" /></div><div className="story-copy"><p className="eyebrow">A NOTE FROM THE STUDIO</p><h2>Every design<br />has a <em>story.</em></h2><p>Nayanakriti begins with a simple thought: the pieces we choose should feel like us. Rooted in the beauty of Indian adornment and made for the way we live now, our first collection is taking shape one detail at a time.</p>{live ? <p>Our first edition is now open. Every piece is checked by hand before it leaves the studio, and checkout is handled securely by Shopify.</p> : <p>We are preparing our opening edit for 2027. Until then, this is a little glimpse of what is to come.</p>}<a className="text-link" href="#shop">Discover the first edit <ArrowRight size={15} /></a></div></section>
+
+        <section className="care-section" id="care">
+          <div className="care-inner section-pad">
+            <div className="care-heading"><div><p className="eyebrow">THE CARE SESSION</p><h2>Keep it <em>shining.</em></h2><p>Imitation jewellery is made to be worn often. A simple routine of wiping, storing and gentle polishing protects the finish and keeps the shine going.</p></div><span className="care-badge"><ShieldCheck size={15} /> CARE GUIDE</span></div>
+            <CareSession />
+            <p className="care-disclaimer"><LockKeyhole size={13} /> Imitation jewellery may tarnish over time. These habits slow wear and help retain the finish, but they cannot stop natural ageing.</p>
+          </div>
+        </section>
+
         <section className="studio-note"><Sparkles size={17} /><span>A new chapter in adornment is nearly here.</span><a href="#shop">Stay close <ArrowRight size={14} /></a></section>
       </main>
       <Footer live={live} />
       {customerDialogOpen && <CustomerDialog onLogin={(email, name, password) => { customerLogin(email, name, password); setCustomerDialogOpen(false); }} onSignup={(email, name, password) => { customerSignup(email, name, password); setCustomerDialogOpen(false); }} onRecover={customerRecover} onClose={() => setCustomerDialogOpen(false)} />}
       {accountDialogOpen && currentCustomer && <CustomerAccountDialog customer={currentCustomer} profile={shopifyProfile} onClose={() => setAccountDialogOpen(false)} onLogout={() => { customerLogout(); setAccountDialogOpen(false); }} />}
+      {comingSoon && <ComingSoonDialog collection={comingSoon} onClose={() => setComingSoon(null)} onJoin={(email) => joinWaitlist(email, comingSoon.name)} />}
+    </div>
+  );
+}
+
+function CareSession() {
+  const [activeId, setActiveId] = useState(careTopics[0].id);
+  const active = careTopics.find((topic) => topic.id === activeId) ?? careTopics[0];
+  return (
+    <div className="care-layout">
+      <div className="care-tabs" role="tablist" aria-label="Jewellery care topics">
+        {careTopics.map((topic, index) => (
+          <button
+            key={topic.id}
+            type="button"
+            role="tab"
+            id={`care-tab-${topic.id}`}
+            aria-selected={active.id === topic.id}
+            aria-controls="care-panel"
+            tabIndex={active.id === topic.id ? 0 : -1}
+            className={active.id === topic.id ? 'selected' : ''}
+            onClick={() => setActiveId(topic.id)}
+          >
+            <span>0{index + 1}</span>{topic.label}
+          </button>
+        ))}
+      </div>
+      <div className="care-panel" id="care-panel" role="tabpanel" aria-labelledby={`care-tab-${active.id}`} key={active.id}>
+        <p className="care-kicker">{active.kicker}</p>
+        <h3>{active.title}</h3>
+        <p className="care-intro">{active.intro}</p>
+        <ol className="care-steps">
+          {active.steps.map((step, index) => (
+            <li key={step.title}>
+              <span>0{index + 1}</span>
+              <div><b>{step.title}</b><p>{step.text}</p></div>
+            </li>
+          ))}
+        </ol>
+        <div className="care-tip"><Sparkles size={15} /><div><b>{active.tip.title}</b><p>{active.tip.text}</p></div></div>
+      </div>
+    </div>
+  );
+}
+
+function ComingSoonDialog({ collection, onClose, onJoin }: { collection: ComingSoonCollection; onClose: () => void; onJoin: (email: string) => void }) {
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState('');
+  const Icon = collection.icon === 'men' ? Users : collection.icon === 'couple' ? Heart : Gem;
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const value = email.trim().toLowerCase();
+    if (!value.includes('@') || !value.includes('.')) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    onJoin(value);
+  };
+  return (
+    <div className="modal-backdrop" role="presentation" onClick={onClose}>
+      <section className="product-dialog coming-soon-dialog" role="dialog" aria-modal="true" aria-label={collection.name} onClick={(event) => event.stopPropagation()}>
+        <button className="icon-button dialog-close" type="button" aria-label="Close" onClick={onClose}><X size={20} /></button>
+        <div className={`coming-soon-art ${collection.art}`}><Icon size={44} strokeWidth={1.1} /><Sparkles className="coming-soon-sparkle" size={20} /></div>
+        <div className="coming-soon-info">
+          <p className="eyebrow">COMING SOON</p><h2>{collection.name}</h2>
+          <p className="dialog-description">{collection.description}</p>
+          <div className="coming-soon-meta"><span><LockKeyhole size={13} /> Early access</span><span><Mail size={13} /> First to know</span></div>
+          <form onSubmit={submit}>
+            <label className="form-field">Email address<input type="email" required value={email} onChange={(event) => { setEmail(event.target.value); setError(''); }} placeholder="you@example.com" /></label>
+            {error && <p className="dialog-description" style={{ color: '#b91c1c', margin: '0' }}>{error}</p>}
+            <div className="dialog-actions"><button className="button button-outline" type="button" onClick={onClose}>Not now</button><button className="button button-dark" type="submit">Join the list <ArrowRight size={15} /></button></div>
+          </form>
+        </div>
+      </section>
     </div>
   );
 }
@@ -566,7 +774,7 @@ function ProductCard({ product, index, isWishlisted, onWishlist, onOpen, onAdd }
         <button className={`heart-button ${isWishlisted ? 'active' : ''}`} type="button" aria-label={isWishlisted ? `Remove ${product.name} from saved pieces` : `Save ${product.name}`} onClick={(event) => { event.stopPropagation(); onWishlist(); }}><Heart size={17} fill={isWishlisted ? 'currentColor' : 'none'} /></button>
         <button className="quick-add" type="button" disabled={product.inventory === 0} onClick={(event) => { event.stopPropagation(); onAdd(); }}>{product.inventory === 0 ? 'Unavailable' : 'Add to bag'} <Plus size={14} /></button>
       </div>
-      <div className="product-meta"><div><p className="product-category">{product.category}</p><button type="button" className="product-name" onClick={onOpen}>{product.name}</button></div><div className="price-stack"><b>{formatPrice(product.price, product.currencyCode)}</b>{product.compareAt > product.price && <del>{formatPrice(product.compareAt, product.currencyCode)}</del>}</div></div><p className="stock-line">{product.inventory > 0 ? product.source === 'shopify' ? 'Available' : `${product.inventory} in this preview` : 'Currently unavailable'}</p>
+      <div className="product-meta"><div><p className="product-category">{product.category}</p><span className={`tier-chip ${tierOf(product)}`}>{tierOf(product) === 'premium' ? 'Premium' : 'Affordable'}</span><button type="button" className="product-name" onClick={onOpen}>{product.name}</button></div><div className="price-stack"><b>{formatPrice(product.price, product.currencyCode)}</b>{product.compareAt > product.price && <del>{formatPrice(product.compareAt, product.currencyCode)}</del>}</div></div><p className="stock-line">{product.inventory > 0 ? product.source === 'shopify' ? 'Available' : `${product.inventory} in this preview` : 'Currently unavailable'}</p>
     </article>
   );
 }
@@ -617,7 +825,7 @@ function ProductDialog({ product, isWishlisted, onClose, onAdd, onWishlist }: {
   return (
     <div className="modal-backdrop" role="presentation" onClick={onClose}><section className="product-dialog" role="dialog" aria-modal="true" aria-label={product.name} onClick={(event) => event.stopPropagation()}>
       <button className="icon-button dialog-close" type="button" aria-label="Close product details" onClick={onClose}><X size={20} /></button><div className="dialog-media"><MediaPlaceholder product={product} /></div>
-      <div className="dialog-info"><p className="eyebrow">{product.category} · {product.source === 'shopify' ? 'SHOPIFY' : 'OPENING EDIT'}</p><h2>{product.name}</h2><div className="dialog-price"><b>{formatPrice(effectivePrice, product.currencyCode)}</b>{effectiveCompareAt > effectivePrice && <del>{formatPrice(effectiveCompareAt, product.currencyCode)}</del>}</div><p className="dialog-description">{product.description}</p><p className="detail-label">DETAILS</p><p className="detail-value">{product.material}</p>
+      <div className="dialog-info"><p className="eyebrow">{product.category} · {tierOf(product) === 'premium' ? 'PREMIUM' : 'AFFORDABLE'} · {product.source === 'shopify' ? 'SHOPIFY' : 'OPENING EDIT'}</p><h2>{product.name}</h2><div className="dialog-price"><b>{formatPrice(effectivePrice, product.currencyCode)}</b>{effectiveCompareAt > effectivePrice && <del>{formatPrice(effectiveCompareAt, product.currencyCode)}</del>}</div><p className="dialog-description">{product.description}</p><p className="detail-label">DETAILS</p><p className="detail-value">{product.material}</p>
       {options.map((option) => (
         <div className="variant-picker" key={option.name}>
           <p className="detail-label">{option.name.toUpperCase()}: {selectedOptions[option.name]}</p>
@@ -709,7 +917,7 @@ function AdminPage({ products, saveProduct, deleteProduct, onBack, announce, log
             <div className="admin-page-heading"><div><p className="eyebrow">YOUR CATALOGUE</p><h1>Products</h1><p>{live ? 'Live catalogue from Shopify (read-only here).' : 'Shape the first Nayanakriti edit.'}</p></div>{!live && <button className="button button-dark" type="button" onClick={() => setEditing(null)}><Plus size={16} /> Add product</button>}</div>
             <div className="admin-stat-grid"><div className="admin-stat"><span>Products</span><b>{products.length.toString().padStart(2, '0')}</b><small>{live ? 'In Shopify' : 'Total in this preview'}</small></div><div className="admin-stat"><span>Published</span><b>{publishedCount.toString().padStart(2, '0')}</b><small>Visible on storefront</small></div><div className="admin-stat"><span>Units in stock</span><b>{totalStock.toString().padStart(2, '0')}</b><small>{live ? 'Across variants' : 'Sample inventory only'}</small></div><div className="admin-stat"><span>Orders</span><b>{orders.length.toString().padStart(2, '0')}</b><small>{live ? 'Managed in Shopify' : 'Preview orders placed'}</small></div><div className="admin-stat admin-stat-status"><span>Store connection</span><b>{live ? 'Connected' : configured ? 'Check config' : 'Not connected'}</b><small>{live ? shopDomain : 'Shopify setup needed'}</small></div></div>
             <div className="admin-table-heading"><div><h2>All products <span>{products.length}</span></h2><p>{live ? 'Edit products, prices and stock in Shopify Admin.' : 'Changes save locally to this browser.'}</p></div>{live ? <a className="refresh-button" href={shopifyAdminUrl} target="_blank" rel="noreferrer"><Check size={14} /> Open Shopify Admin</a> : <button className="refresh-button" type="button" onClick={() => announce('This catalogue is saved locally in your browser.')}><Check size={14} /> Saved locally</button>}</div>
-            <div className="product-table-wrap"><table className="product-table"><thead><tr><th>PRODUCT</th><th>STATUS</th><th>INVENTORY</th><th>PRICE</th><th aria-label="Actions" /></tr></thead><tbody>{products.map((product) => <tr key={product.id}><td><div className="table-product"><div className={`table-thumb art-${product.art}`}><Gem size={18} strokeWidth={1.2} /></div><div><b>{product.name}</b><small>{product.category} · {product.mediaType} placeholder</small></div></div></td><td><span className={`product-status ${product.published ? 'published' : 'draft'}`}><i />{product.published ? 'Published' : 'Draft'}</span></td><td>{product.inventory} units</td><td>{formatPrice(product.price)}</td><td>{!live && <div className="table-actions"><button type="button" onClick={() => setEditing(product)}>Edit</button><button className="delete-action" type="button" aria-label={`Delete ${product.name}`} onClick={() => deleteProduct(product.id)}><Trash2 size={15} /></button></div>}</td></tr>)}</tbody></table></div>
+            <div className="product-table-wrap"><table className="product-table"><thead><tr><th>PRODUCT</th><th>STATUS</th><th>INVENTORY</th><th>PRICE</th><th aria-label="Actions" /></tr></thead><tbody>{products.map((product) => <tr key={product.id}><td><div className="table-product"><div className={`table-thumb art-${product.art}`}><Gem size={18} strokeWidth={1.2} /></div><div><b>{product.name}</b><small>{product.category} · {tierOf(product) === 'premium' ? 'Premium' : 'Affordable'} · {product.mediaType} placeholder</small></div></div></td><td><span className={`product-status ${product.published ? 'published' : 'draft'}`}><i />{product.published ? 'Published' : 'Draft'}</span></td><td>{product.inventory} units</td><td>{formatPrice(product.price)}</td><td>{!live && <div className="table-actions"><button type="button" onClick={() => setEditing(product)}>Edit</button><button className="delete-action" type="button" aria-label={`Delete ${product.name}`} onClick={() => deleteProduct(product.id)}><Trash2 size={15} /></button></div>}</td></tr>)}</tbody></table></div>
           </>}
           {tab === 'orders' && <div className="admin-orders-page"><div className="admin-page-heading"><div><p className="eyebrow">ORDERS</p><h1>Orders</h1><p>{live ? 'Live orders are managed in Shopify Admin.' : 'Preview orders placed through this storefront.'}</p></div></div>{live ? <div className="admin-empty-page"><div className="admin-empty-icon"><ShoppingBag size={24} /></div><p className="eyebrow">SHOPIFY ORDERS</p><h1>Orders live in Shopify.</h1><p>Payments, fulfilment and refunds for real orders are handled in Shopify Admin.</p><a className="button button-dark" href={shopifyAdminUrl} target="_blank" rel="noreferrer">Open Shopify Admin <ArrowRight size={15} /></a></div> : orders.length === 0 ? <div className="admin-empty-page"><div className="admin-empty-icon"><ShoppingBag size={24} /></div><p className="eyebrow">ORDERS</p><h1>No orders yet.</h1><p>Preview orders will appear here when a customer completes checkout.</p></div> : <><div className="admin-table-heading"><div><h2>All orders <span>{orders.length}</span></h2><p>Orders created during preview. Status can be updated below.</p></div></div><div className="product-table-wrap"><table className="product-table"><thead><tr><th>ORDER</th><th>CUSTOMER</th><th>ITEMS</th><th>SUBTOTAL</th><th>STATUS</th><th aria-label="Actions" /></tr></thead><tbody>{[...orders].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map((order) => <tr key={order.id}><td><div className="table-product"><div className="table-thumb order-thumb"><Package size={18} strokeWidth={1.2} /></div><div><b>#{order.id.replace('order-', '')}</b><small>{new Date(order.createdAt).toLocaleDateString()}</small></div></div></td><td>{order.customerEmail}</td><td>{order.items.reduce((sum, item) => sum + item.quantity, 0)} items</td><td>{formatPrice(order.subtotal)}</td><td><select value={order.status} onChange={(event) => updateOrderStatus(order.id, event.target.value as OrderStatus)} className="status-select"><option value="pending">Pending</option><option value="paid">Paid</option><option value="fulfilled">Fulfilled</option><option value="cancelled">Cancelled</option></select></td><td></td></tr>)}</tbody></table></div></>}</div>}
           {tab === 'settings' && <div className="settings-page"><div className="admin-page-heading"><div><p className="eyebrow">GET READY FOR LAUNCH</p><h1>Store setup</h1><p>A few details to connect before taking real orders.</p></div></div><div className="setup-checklist"><SetupRow number="01" title="Create and upgrade your Shopify store" detail="Use your Shopify Partner account to create the store, then choose a paid plan so checkout and payments unlock." status={live ? 'DONE' : 'NEXT STEP'} /><SetupRow number="02" title="Add your real catalogue and media" detail="Replace sample products, prices, stock, and placeholder photos or reels with the actual collection in Shopify." status={live ? 'IN SHOPIFY' : 'NOT STARTED'} /><SetupRow number="03" title="Connect the storefront" detail="Set VITE_SHOPIFY_STORE_DOMAIN and VITE_SHOPIFY_STOREFRONT_ACCESS_TOKEN (see README), then redeploy." status={live ? 'CONNECTED' : configured ? 'CHECK CONFIG' : 'NOT CONNECTED'} /><SetupRow number="04" title="Add bank account and enable payments" detail="In Shopify Admin go to Settings → Payments: activate Shopify Payments (or Razorpay), add the payout bank account, and confirm shipping, taxes and returns." status={live ? 'IN SHOPIFY' : 'BEFORE LAUNCH'} /></div><div className="setup-callout"><CircleHelp size={18} /><p><b>No bank or payment details are stored here.</b><br />{live ? 'Payments and payouts are processed securely by Shopify. Use Shopify Admin for orders, refunds and payouts.' : 'Payment processing is intentionally disabled in this preview.'}</p></div></div>}
@@ -874,7 +1082,7 @@ function ProductEditor({ product, onSave, onClose }: {
   onClose: () => void;
 }) {
   const [form, setForm] = useState<Product>(() => product ?? {
-    id: '', name: '', category: 'Earrings', price: 0, compareAt: 0, inventory: 1, description: '', material: '', imageUrl: '', mediaType: 'photo', mediaUrl: '', featured: false, published: false, art: 'rose',
+    id: '', name: '', category: 'Earrings', price: 0, compareAt: 0, inventory: 1, description: '', material: '', imageUrl: '', mediaType: 'photo', mediaUrl: '', featured: false, published: false, art: 'rose', tier: 'affordable',
   });
   const updateField = <K extends keyof Product>(key: K, value: Product[K]) => setForm((current) => ({ ...current, [key]: value }));
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -887,9 +1095,10 @@ function ProductEditor({ product, onSave, onClose }: {
       <div className="editor-heading"><div><p className="eyebrow">PRODUCT DETAILS</p><h2>{product ? 'Edit product' : 'Add a product'}</h2></div><button className="icon-button" type="button" aria-label="Close editor" onClick={onClose}><X size={20} /></button></div>
       <form onSubmit={submit}>
         <label className="form-field">Product name<input required value={form.name} onChange={(event) => updateField('name', event.target.value)} placeholder="e.g. Gulabi Stone Kadas" /></label>
-        <div className="form-grid"><label className="form-field">Collection<select value={form.category} onChange={(event) => updateField('category', event.target.value)}>{categories.filter((item) => item !== 'All pieces').map((item) => <option key={item}>{item}</option>)}</select></label><label className="form-field">Media type<select value={form.mediaType} onChange={(event) => updateField('mediaType', event.target.value as MediaType)}><option value="photo">Product photo</option><option value="video">Product video</option><option value="reel">Reel</option></select></label></div>
+        <div className="form-grid"><label className="form-field">Collection<select value={form.category} onChange={(event) => updateField('category', event.target.value)}>{categories.filter((item) => item !== 'All pieces').map((item) => <option key={item}>{item}</option>)}</select></label><label className="form-field">Tier<select value={form.tier ?? 'affordable'} onChange={(event) => updateField('tier', event.target.value as PriceTier)}><option value="affordable">Affordable</option><option value="premium">Premium</option></select></label></div>
         <div className="form-grid"><label className="form-field">Price (INR)<input required type="number" min="0" step="1" value={form.price} onChange={(event) => updateField('price', Number(event.target.value))} /></label><label className="form-field">Compare-at price<input type="number" min="0" step="1" value={form.compareAt} onChange={(event) => updateField('compareAt', Number(event.target.value))} /></label></div>
-        <div className="form-grid"><label className="form-field">Preview inventory<input type="number" min="0" step="1" value={form.inventory} onChange={(event) => updateField('inventory', Number(event.target.value))} /></label><label className="form-field">Material<input value={form.material} onChange={(event) => updateField('material', event.target.value)} placeholder="e.g. Gold-tone alloy" /></label></div>
+        <div className="form-grid"><label className="form-field">Media type<select value={form.mediaType} onChange={(event) => updateField('mediaType', event.target.value as MediaType)}><option value="photo">Product photo</option><option value="video">Product video</option><option value="reel">Reel</option></select></label><label className="form-field">Material<input value={form.material} onChange={(event) => updateField('material', event.target.value)} placeholder="e.g. Gold-tone alloy" /></label></div>
+        <label className="form-field">Preview inventory<input type="number" min="0" step="1" value={form.inventory} onChange={(event) => updateField('inventory', Number(event.target.value))} /></label>
         <label className="form-field">Description<textarea rows={3} value={form.description} onChange={(event) => updateField('description', event.target.value)} placeholder="A few words about the piece" /></label><label className="form-field">Photo URL<input type="url" value={form.imageUrl} onChange={(event) => updateField('imageUrl', event.target.value)} placeholder="https://..." /></label>
         {form.mediaType !== 'photo' && <label className="form-field">Video or reel URL<input type="url" value={form.mediaUrl} onChange={(event) => updateField('mediaUrl', event.target.value)} placeholder="Direct video URL" /></label>}
         <div className="editor-options"><label><input type="checkbox" checked={form.published} onChange={(event) => updateField('published', event.target.checked)} /> Visible in storefront</label><label><input type="checkbox" checked={form.featured} onChange={(event) => updateField('featured', event.target.checked)} /> Feature in the opening edit</label></div><p className="editor-note"><ImagePlus size={15} /> This preview accepts public media URLs. Real product assets belong in Shopify when connected.</p>

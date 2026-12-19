@@ -2,6 +2,8 @@ import { readJson, removeJson, writeJson } from './storage';
 
 export type MediaType = 'photo' | 'video' | 'reel';
 
+export type PriceTier = 'premium' | 'affordable';
+
 export type ProductVariant = {
   id: string;
   title: string;
@@ -35,6 +37,7 @@ export type Product = {
   featured: boolean;
   published: boolean;
   art: string;
+  tier?: PriceTier;
   /** Shopify variants (id = purchasable variant). Absent in preview mode. */
   variants?: ProductVariant[];
   /** Purchasable option axes, e.g. Size. Absent in preview mode. */
@@ -75,44 +78,48 @@ export const seedProducts: Product[] = [
   {
     id: 'mogra-jhumka', name: 'Mogra Bloom Jhumkas', category: 'Earrings', price: 1299, compareAt: 1599, inventory: 8,
     description: 'A garden-inspired jhumka with a soft, luminous finish. Made for celebrations that last long after the last song.',
-    material: 'Antique gold-tone alloy · glass stones', imageUrl: '', mediaType: 'photo', mediaUrl: '', featured: true, published: true, art: 'rose',
+    material: 'Antique gold-tone alloy · glass stones', imageUrl: '', mediaType: 'photo', mediaUrl: '', featured: true, published: true, art: 'rose', tier: 'affordable',
   },
   {
     id: 'sitara-choker', name: 'Sitara Choker Set', category: 'Sets', price: 2199, compareAt: 0, inventory: 5,
     description: 'A close-set necklace with a delicate sparkle and matching drops, designed to sit beautifully with a silk neckline.',
-    material: 'Gold-tone alloy · cubic zirconia', imageUrl: '', mediaType: 'reel', mediaUrl: '', featured: true, published: true, art: 'peach',
+    material: 'Gold-tone alloy · cubic zirconia', imageUrl: '', mediaType: 'reel', mediaUrl: '', featured: true, published: true, art: 'peach', tier: 'premium',
   },
   {
     id: 'meenakshi-maala', name: 'Meenakshi Coin Maala', category: 'Necklaces', price: 1899, compareAt: 2399, inventory: 4,
     description: 'A story-led heirloom silhouette, finished with coin details and a warm antique glow.',
-    material: 'Antique gold-tone alloy · enamel', imageUrl: '', mediaType: 'video', mediaUrl: '', featured: true, published: true, art: 'jade',
+    material: 'Antique gold-tone alloy · enamel', imageUrl: '', mediaType: 'video', mediaUrl: '', featured: true, published: true, art: 'jade', tier: 'premium',
   },
   {
     id: 'peacock-chaandbali', name: 'Mayura Chaandbalis', category: 'Earrings', price: 1499, compareAt: 0, inventory: 10,
     description: 'A graceful crescent framed with peacock-inspired detailing. A statement, without the weight.',
-    material: 'Gold-tone alloy · faux pearls', imageUrl: '', mediaType: 'photo', mediaUrl: '', featured: true, published: true, art: 'plum',
+    material: 'Gold-tone alloy · faux pearls', imageUrl: '', mediaType: 'photo', mediaUrl: '', featured: true, published: true, art: 'plum', tier: 'affordable',
   },
   {
     id: 'gulabi-kada', name: 'Gulabi Stone Kadas', category: 'Bangles', price: 999, compareAt: 1299, inventory: 6,
     description: 'A pair of easy-to-style kadas with blush stones and a polished, festive finish.',
-    material: 'Gold-tone alloy · glass stones', imageUrl: '', mediaType: 'photo', mediaUrl: '', featured: false, published: true, art: 'coral',
+    material: 'Gold-tone alloy · glass stones', imageUrl: '', mediaType: 'photo', mediaUrl: '', featured: false, published: true, art: 'coral', tier: 'affordable',
   },
   {
     id: 'tara-pendant', name: 'Tara Pendant Necklace', category: 'Necklaces', price: 849, compareAt: 0, inventory: 12,
     description: 'A small starburst pendant for the everyday moments worth keeping close.',
-    material: 'Gold-tone alloy · crystal', imageUrl: '', mediaType: 'reel', mediaUrl: '', featured: false, published: true, art: 'blue',
+    material: 'Gold-tone alloy · crystal', imageUrl: '', mediaType: 'reel', mediaUrl: '', featured: false, published: true, art: 'blue', tier: 'affordable',
   },
   {
     id: 'lotus-ring', name: 'Lotus Bloom Ring', category: 'Rings', price: 699, compareAt: 899, inventory: 7,
     description: 'A sculpted floral ring with a gentle sheen. Adjustable fit for a little everyday ceremony.',
-    material: 'Gold-tone alloy · glass stones', imageUrl: '', mediaType: 'photo', mediaUrl: '', featured: false, published: true, art: 'lilac',
+    material: 'Gold-tone alloy · glass stones', imageUrl: '', mediaType: 'photo', mediaUrl: '', featured: false, published: true, art: 'lilac', tier: 'affordable',
   },
   {
     id: 'nitya-ear-cuffs', name: 'Nitya Ear Cuffs', category: 'Earrings', price: 599, compareAt: 0, inventory: 0,
     description: 'A modern, no-piercing-needed accent with a fine line of light-catching stones.',
-    material: 'Gold-tone alloy · cubic zirconia', imageUrl: '', mediaType: 'video', mediaUrl: '', featured: false, published: true, art: 'mint',
+    material: 'Gold-tone alloy · cubic zirconia', imageUrl: '', mediaType: 'video', mediaUrl: '', featured: false, published: true, art: 'mint', tier: 'affordable',
   },
 ];
+
+export function tierOf(product: Pick<Product, 'price' | 'tier'>): PriceTier {
+  return product.tier ?? (product.price >= 1500 ? 'premium' : 'affordable');
+}
 
 function readStorage<T>(key: string, fallback: T): T {
   return readJson<T>(key, fallback);

@@ -1,4 +1,4 @@
-import type { MediaType, Product, ProductVariant } from './catalog';
+import type { MediaType, PriceTier, Product, ProductVariant } from './catalog';
 
 function cleanDomain(raw?: string): string {
   return (raw ?? '')
@@ -183,6 +183,13 @@ export async function fetchShopifyProducts(): Promise<Product[]> {
       if (!variant) continue;
 
       const category = categoryFor(item.productType, item.tags);
+      const tierTag = item.tags.find((tag) => {
+        const value = tag.toLowerCase();
+        return value === 'premium' || value === 'affordable';
+      });
+      const tier: PriceTier = tierTag === 'premium' ? 'premium'
+        : tierTag === 'affordable' ? 'affordable'
+          : variant.price >= 1500 ? 'premium' : 'affordable';
       const video = item.media.nodes.find((media) => media.mediaContentType === 'VIDEO');
       const mediaUrl = video?.sources?.find((source) => source.mimeType?.startsWith('video/'))?.url ?? '';
       const mediaType: MediaType = mediaUrl ? 'video' : 'photo';
@@ -205,6 +212,7 @@ export async function fetchShopifyProducts(): Promise<Product[]> {
         featured: item.tags.some((tag) => tag.toLowerCase() === 'featured'),
         published: true,
         art: artworkFor(category),
+        tier,
         variants,
         options: item.options.filter((option) => option.name.toLowerCase() !== 'title').map((option) => ({
           name: option.name,

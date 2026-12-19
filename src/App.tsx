@@ -42,7 +42,6 @@ import {
   saveWishlist,
   clearCustomer,
   createOrderFromCart,
-  NEWLY_CRAFTED_LIMIT,
   addNewlyCraftedId,
   forgetNewlyCraftedId,
   getNewlyCraftedProducts,
@@ -655,6 +654,18 @@ function Storefront({ products, newlyCrafted, cart, wishlist, addToCart, toggleW
           </div>
         </section>
 
+        
+
+        <section className="newly-section section-pad" id="newly-crafted">
+          <div className="section-heading"><div><p className="eyebrow">JUST ADDED</p><h2>Newly <em>Crafted.</em></h2></div><span className="soon-note">The latest additions across every collection</span></div>
+          {newlyCrafted.length > 0 ? (
+            <div className="newly-grid">
+              {newlyCrafted.map((product, index) => <ProductCard key={product.id} product={product} index={index} isWishlisted={wishlist.includes(product.id)} onWishlist={() => toggleWishlist(product.id)} onOpen={() => openProduct(product)} onAdd={() => addToCart(product)} />)}
+            </div>
+          ) : <div className="newly-empty"><Sparkles size={22} /><p>New designs will appear here as they are added.</p></div>}
+          <div className="newly-footnote"><span>{newlyCrafted.length} of the latest additions</span></div>
+        </section>
+
         <section className="product-section section-pad" id="shop">
           <div className="section-heading product-heading"><div><p className="eyebrow">THE FIRST EDITION</p><h2>New, with <em>meaning.</em></h2></div><p className="muted-copy">A small opening edit — every collection has Premium and Affordable / Everyday options.</p></div>
           <div className="shop-toolbar"><div className="tier-tabs" role="group" aria-label="Filter by price tier"><button type="button" aria-pressed={tierFilter === 'all'} className={tierFilter === 'all' ? 'selected' : ''} onClick={() => setTierFilter('all')}>All <span>{published.length}</span></button><button type="button" aria-pressed={tierFilter === 'premium'} className={tierFilter === 'premium' ? 'selected' : ''} onClick={() => setTierFilter('premium')}>Premium <span>{premiumCount}</span></button><button type="button" aria-pressed={tierFilter === 'affordable'} className={tierFilter === 'affordable' ? 'selected' : ''} onClick={() => setTierFilter('affordable')}>Affordable / Everyday <span>{affordableCount}</span></button></div><div className="shop-controls"><button className={`filter-button ${wishlistOnly ? 'selected' : ''}`} type="button" onClick={() => setWishlistOnly((value) => !value)}><Heart size={15} /> Saved <span>{wishlist.length}</span></button><label className="sort-select"><span>Sort</span><select aria-label="Sort products" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option></select><ChevronDown size={14} /></label></div></div>
@@ -684,15 +695,7 @@ function Storefront({ products, newlyCrafted, cart, wishlist, addToCart, toggleW
         </section>
 
 
-        <section className="newly-section section-pad" id="newly-crafted">
-          <div className="section-heading"><div><p className="eyebrow">JUST ADDED</p><h2>Newly <em>Crafted.</em></h2></div><span className="soon-note">The latest additions across every collection</span></div>
-          {newlyCrafted.length > 0 ? (
-            <div className="newly-grid">
-              {newlyCrafted.map((product, index) => <ProductCard key={product.id} product={product} index={index} isWishlisted={wishlist.includes(product.id)} onWishlist={() => toggleWishlist(product.id)} onOpen={() => openProduct(product)} onAdd={() => addToCart(product)} />)}
-            </div>
-          ) : <div className="newly-empty"><Sparkles size={22} /><p>New designs will appear here as they are added.</p></div>}
-          <div className="newly-footnote"><span>{newlyCrafted.length} of the latest additions</span><span>Only the newest {NEWLY_CRAFTED_LIMIT} are shown here; every piece remains in its collection.</span></div>
-        </section>
+
 
         <section className="editorial-section"><div className="editorial-intro"><p className="eyebrow">THE STORY, IN MOTION</p><h2>Made for the<br /><em>moments between.</em></h2><p>From the first getting-ready song to the last goodbye, these are the details that make a day yours.</p><a className="button button-light" href="#shop">Shop the story <ArrowRight size={16} /></a></div><div className="reel-grid">{[{ title: 'The finishing touch', type: 'A short film is on its way', art: 'reel-one' }, { title: 'In the details', type: 'A close-up is on its way', art: 'reel-two' }, { title: 'A little movement', type: 'A reel is on its way', art: 'reel-three' }].map((item) => <div className={`reel-card ${item.art}`} key={item.title}><div className="reel-icon"><Play size={16} fill="currentColor" /></div><div className="reel-caption"><span>{item.type}</span><b>{item.title}</b></div></div>)}</div><span className="editorial-watermark">N</span></section>
 

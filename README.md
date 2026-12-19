@@ -22,8 +22,8 @@ For GitHub Pages deployments, add repository Actions variable `SHOPIFY_STORE_DOM
 ## Included in this preview
 
 - Product browsing (all variants, paginated catalogue), collection filters, search, sorting, product detail dialog with variant + quantity picker, wishlist, and a stock-aware shopping bag.
-- Premium and Affordable price sub-categories, plus Men's, Couple and Bridal Sets marked as coming soon with a waitlist dialog.
-- An interactive care session covering everyday wear, storage/packing, and gentle polishing/repair guidance for imitation jewellery.
+- Premium and Affordable / Everyday price sub-categories, plus Crafted for Her, Crafted for Him, Crafted in pairs and Bridal Crafts marked as coming soon with a waitlist dialog.
+- A Care & Craft session covering everyday wear, storage/packing, and gentle polishing/repair guidance for imitation jewellery.
 - Product photo and video/reel media from Shopify; the local preview editor accepts public media URLs.
 - Customer accounts: sign-in/sign-up, password recovery, saved session, and order history. New stores use Shopify's Customer Account API (redirect to Shopify, back via `/account/callback`); legacy classic accounts use Storefront API tokens.
 - A separate `/admin` studio (password from `VITE_ADMIN_PASSWORD`). In preview mode it edits the local sample catalogue; once Shopify is connected it becomes read-only and links to Shopify Admin, where products, orders and payouts are managed.

@@ -603,6 +603,7 @@ section[id] { scroll-margin-top: 96px; }
 .soon-men { color: #4b4a40; background: linear-gradient(140deg, #d9d2c4, #b9b3a6); }
 .soon-couple { color: #8b5549; background: linear-gradient(140deg, #ecd8d2, #d6b8ae); }
 .soon-bridal { color: #68506e; background: linear-gradient(140deg, #e4d9e7, #c9b5cd); }
+.soon-her { color: #7b5c4e; background: linear-gradient(140deg, #eaded2, #d2bdb0); }
 .soon-card:hover .soon-art { filter: saturate(1.1); }
 .soon-label { min-height: 74px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
 .soon-label b { font: 600 24px/1 var(--serif); }

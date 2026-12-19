@@ -81,9 +81,19 @@ export const seedProducts: Product[] = [
     material: 'Antique gold-tone alloy · glass stones', imageUrl: '', mediaType: 'photo', mediaUrl: '', featured: true, published: true, art: 'rose', tier: 'affordable',
   },
   {
+    id: 'jasmine-chandbali', name: 'Jasmine Chandbalis', category: 'Earrings', price: 1999, compareAt: 2499, inventory: 4,
+    description: 'A regal chandbali with layered gold-tone detailing and luminous stones. Made for moments that ask for a little more presence.',
+    material: 'Gold-tone alloy · glass stones', imageUrl: '', mediaType: 'photo', mediaUrl: '', featured: false, published: true, art: 'rose', tier: 'premium',
+  },
+  {
     id: 'sitara-choker', name: 'Sitara Choker Set', category: 'Sets', price: 2199, compareAt: 0, inventory: 5,
     description: 'A close-set necklace with a delicate sparkle and matching drops, designed to sit beautifully with a silk neckline.',
     material: 'Gold-tone alloy · cubic zirconia', imageUrl: '', mediaType: 'reel', mediaUrl: '', featured: true, published: true, art: 'peach', tier: 'premium',
+  },
+  {
+    id: 'saatvini-pearl-duo', name: 'Saatvini Pearl Duo', category: 'Sets', price: 1199, compareAt: 1499, inventory: 7,
+    description: 'A soft pearl-and-gold-tone duo that feels effortless with a saree, a kurta or your favourite everyday denim.',
+    material: 'Gold-tone alloy · faux pearls', imageUrl: '', mediaType: 'reel', mediaUrl: '', featured: false, published: true, art: 'peach', tier: 'affordable',
   },
   {
     id: 'meenakshi-maala', name: 'Meenakshi Coin Maala', category: 'Necklaces', price: 1899, compareAt: 2399, inventory: 4,
@@ -96,6 +106,11 @@ export const seedProducts: Product[] = [
     material: 'Gold-tone alloy · faux pearls', imageUrl: '', mediaType: 'photo', mediaUrl: '', featured: true, published: true, art: 'plum', tier: 'affordable',
   },
   {
+    id: 'raas-kada-stack', name: 'Raas Kada Stack', category: 'Bangles', price: 1799, compareAt: 2199, inventory: 5,
+    description: 'A stacked bangle set with festive detail and a comfortable everyday fit. Designed to be worn together or on their own.',
+    material: 'Gold-tone alloy · enamel', imageUrl: '', mediaType: 'video', mediaUrl: '', featured: false, published: true, art: 'coral', tier: 'premium',
+  },
+  {
     id: 'gulabi-kada', name: 'Gulabi Stone Kadas', category: 'Bangles', price: 999, compareAt: 1299, inventory: 6,
     description: 'A pair of easy-to-style kadas with blush stones and a polished, festive finish.',
     material: 'Gold-tone alloy · glass stones', imageUrl: '', mediaType: 'photo', mediaUrl: '', featured: false, published: true, art: 'coral', tier: 'affordable',
@@ -104,6 +119,11 @@ export const seedProducts: Product[] = [
     id: 'tara-pendant', name: 'Tara Pendant Necklace', category: 'Necklaces', price: 849, compareAt: 0, inventory: 12,
     description: 'A small starburst pendant for the everyday moments worth keeping close.',
     material: 'Gold-tone alloy · crystal', imageUrl: '', mediaType: 'reel', mediaUrl: '', featured: false, published: true, art: 'blue', tier: 'affordable',
+  },
+  {
+    id: 'mihira-ring', name: 'Mihira Ring', category: 'Rings', price: 1699, compareAt: 1999, inventory: 4,
+    description: 'A radiant signet-inspired ring with a stone centre and a polished band. A confident piece for everyday or ceremony.',
+    material: 'Gold-tone alloy · crystal', imageUrl: '', mediaType: 'photo', mediaUrl: '', featured: false, published: true, art: 'lilac', tier: 'premium',
   },
   {
     id: 'lotus-ring', name: 'Lotus Bloom Ring', category: 'Rings', price: 699, compareAt: 899, inventory: 7,
@@ -126,8 +146,11 @@ function readStorage<T>(key: string, fallback: T): T {
 }
 
 export function loadProducts(): Product[] {
-  const products = readStorage<Product[]>(productKey, seedProducts);
-  return Array.isArray(products) ? products : seedProducts;
+  const stored = readStorage<Product[]>(productKey, seedProducts);
+  const products = Array.isArray(stored) ? stored : seedProducts;
+  const known = new Set(products.map((product) => product.id));
+  const additions = seedProducts.filter((product) => !known.has(product.id));
+  return additions.length ? [...products, ...additions] : products;
 }
 
 export function saveProducts(products: Product[]) {

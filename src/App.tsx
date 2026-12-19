@@ -75,12 +75,13 @@ import {
 
 const categories = ['All pieces', 'Earrings', 'Necklaces', 'Sets', 'Bangles', 'Rings'];
 type PriceTierFilter = 'all' | PriceTier;
-type ComingSoonCollection = { id: string; name: string; note: string; description: string; art: string; icon: 'men' | 'couple' | 'bridal' };
+type ComingSoonCollection = { id: string; name: string; note: string; description: string; art: string; icon: 'her' | 'men' | 'couple' | 'bridal' };
 
 const comingSoonCollections: ComingSoonCollection[] = [
-  { id: 'mens', name: "Men's Collection", note: 'For everyday strength', description: "Designed for the way men actually wear jewellery — subtle chains, bold bands and pieces that move with the day. The first men's edit is being finalised with the same hand-finishing standard as the rest of the house.", art: 'soon-men', icon: 'men' },
-  { id: 'couple', name: 'Couple Collection', note: 'Made to be shared', description: 'Matching and complementary pieces for two — pendants, rings and sets designed to be worn together, with a finish that stays polished through everyday moments.', art: 'soon-couple', icon: 'couple' },
-  { id: 'bridal', name: 'Bridal Sets', note: 'A celebration in full', description: 'Statement bridal sets, layering pieces and finishing accessories for weddings and engagements. Couture-level detailing is being developed for our next release.', art: 'soon-bridal', icon: 'bridal' },
+  { id: 'her', name: 'Crafted for Her', note: 'For the everyday glow', description: 'Delicate chains, bright accents and easy layering pieces designed to be worn alone or mixed with what you already love. The first women’s edit is being finished with the same attention to detail as the rest of the house.', art: 'soon-her', icon: 'her' },
+  { id: 'mens', name: 'Crafted for Him', note: 'For everyday strength', description: "Designed for the way men actually wear jewellery — subtle chains, bold bands and pieces that move with the day. The first men's edit is being finalised with the same hand-finishing standard as the rest of the house.", art: 'soon-men', icon: 'men' },
+  { id: 'couple', name: 'Crafted in pairs', note: 'Made to be shared', description: 'Matching and complementary pieces for two — pendants, rings and sets designed to be worn together, with a finish that stays polished through everyday moments.', art: 'soon-couple', icon: 'couple' },
+  { id: 'bridal', name: 'Bridal Crafts', note: 'A celebration in full', description: 'Statement bridal sets, layering pieces and finishing accessories for weddings and engagements. Couture-level detailing is being developed for our next release.', art: 'soon-bridal', icon: 'bridal' },
 ];
 
 type CareTopic = {
@@ -599,7 +600,7 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopi
           <div className="hero-art-wrap"><div className="hero-art-frame"><img src="/Logo/logo_1.jpeg" alt="Nayanakriti's gold eye and jewellery brand emblem" /><span className="frame-number">01 / THE BEGINNING</span></div><span className="hero-side-label">BEAUTY · TRADITION · ELEGANCE</span></div>
         </section>
 
-        <div className="ticker" aria-hidden="true"><div className="ticker-track">{Array.from({ length: 2 }).map((_, copy) => <div className="ticker-group" key={copy}>{['Premium pieces', 'Affordable everyday pieces', "Men's collection", 'Couple collection', 'Bridal sets', 'Care session'].map((item) => <span key={`${copy}-${item}`}>{item}<i /></span>)}</div>)}</div></div>
+        <div className="ticker" aria-hidden="true"><div className="ticker-track">{Array.from({ length: 2 }).map((_, copy) => <div className="ticker-group" key={copy}>{['Premium pieces', 'Affordable everyday pieces', 'Crafted for Her', 'Crafted for Him', 'Crafted in pairs', 'Bridal Crafts', 'Care & Craft'].map((item) => <span key={`${copy}-${item}`}>{item}<i /></span>)}</div>)}</div></div>
 
         <section className="category-section section-pad" id="collections">
           <div className="section-heading"><div><p className="eyebrow">A PLACE FOR EVERY MOOD</p><h2>Find your <em>feeling.</em></h2></div><a className="text-link" href="#shop">All collections <ArrowRight size={15} /></a></div>
@@ -635,9 +636,9 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopi
         </section>
 
         <section className="product-section section-pad" id="shop">
-          <div className="section-heading product-heading"><div><p className="eyebrow">THE FIRST EDITION</p><h2>New, with <em>meaning.</em></h2></div><p className="muted-copy">A small opening edit. More stories are on their way.</p></div>
-          <div className="shop-toolbar"><div className="tier-tabs" role="group" aria-label="Filter by price tier"><button type="button" aria-pressed={tierFilter === 'all'} className={tierFilter === 'all' ? 'selected' : ''} onClick={() => setTierFilter('all')}>All <span>{published.length}</span></button><button type="button" aria-pressed={tierFilter === 'premium'} className={tierFilter === 'premium' ? 'selected' : ''} onClick={() => setTierFilter('premium')}>Premium <span>{premiumCount}</span></button><button type="button" aria-pressed={tierFilter === 'affordable'} className={tierFilter === 'affordable' ? 'selected' : ''} onClick={() => setTierFilter('affordable')}>Affordable <span>{affordableCount}</span></button></div><div className="shop-controls"><button className={`filter-button ${wishlistOnly ? 'selected' : ''}`} type="button" onClick={() => setWishlistOnly((value) => !value)}><Heart size={15} /> Saved <span>{wishlist.length}</span></button><label className="sort-select"><span>Sort</span><select aria-label="Sort products" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option></select><ChevronDown size={14} /></label></div></div>
-          <div className="shop-subtoolbar"><div className="category-tabs" role="tablist" aria-label="Filter by collection">{availableCategories.map((item) => <button key={item} type="button" role="tab" aria-selected={category === item} className={category === item ? 'selected' : ''} onClick={() => { setCategory(item); setWishlistOnly(false); }}>{item}</button>)}</div><p className="tier-note">{tierFilter === 'all' ? 'All pieces' : tierFilter === 'premium' ? 'Premium: heirloom silhouettes' : 'Affordable: everyday staples'}</p></div>
+          <div className="section-heading product-heading"><div><p className="eyebrow">THE FIRST EDITION</p><h2>New, with <em>meaning.</em></h2></div><p className="muted-copy">A small opening edit — every collection has Premium and Affordable / Everyday options.</p></div>
+          <div className="shop-toolbar"><div className="tier-tabs" role="group" aria-label="Filter by price tier"><button type="button" aria-pressed={tierFilter === 'all'} className={tierFilter === 'all' ? 'selected' : ''} onClick={() => setTierFilter('all')}>All <span>{published.length}</span></button><button type="button" aria-pressed={tierFilter === 'premium'} className={tierFilter === 'premium' ? 'selected' : ''} onClick={() => setTierFilter('premium')}>Premium <span>{premiumCount}</span></button><button type="button" aria-pressed={tierFilter === 'affordable'} className={tierFilter === 'affordable' ? 'selected' : ''} onClick={() => setTierFilter('affordable')}>Affordable / Everyday <span>{affordableCount}</span></button></div><div className="shop-controls"><button className={`filter-button ${wishlistOnly ? 'selected' : ''}`} type="button" onClick={() => setWishlistOnly((value) => !value)}><Heart size={15} /> Saved <span>{wishlist.length}</span></button><label className="sort-select"><span>Sort</span><select aria-label="Sort products" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option></select><ChevronDown size={14} /></label></div></div>
+          <div className="shop-subtoolbar"><div className="category-tabs" role="tablist" aria-label="Filter by collection">{availableCategories.map((item) => <button key={item} type="button" role="tab" aria-selected={category === item} className={category === item ? 'selected' : ''} onClick={() => { setCategory(item); setWishlistOnly(false); }}>{item}</button>)}</div><p className="tier-note">{tierFilter === 'all' ? 'All pieces' : tierFilter === 'premium' ? 'Premium: heirloom silhouettes' : 'Affordable / Everyday: everyday staples'}</p></div>
           {(query || wishlistOnly || tierFilter !== 'all') && <div className="filter-summary">{wishlistOnly ? 'Showing your saved pieces' : `Results for “${query || (tierFilter === 'premium' ? 'premium pieces' : 'affordable pieces')}”`}<button type="button" onClick={clearFilters}>Clear <X size={13} /></button></div>}
           {shopifyStatus === 'loading' && <p className="shopify-status" role="status">Loading products from Shopify...</p>}
           {shopifyStatus === 'error' && <p className="shopify-status error" role="alert">Shopify catalogue could not be loaded. {shopifyError}</p>}
@@ -650,7 +651,7 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopi
           <div className="section-heading"><div><p className="eyebrow">ON THE HORIZON</p><h2>More to <em>come.</em></h2></div><span className="soon-note">Join the list for first access <ArrowRight size={14} /></span></div>
           <div className="soon-grid">
             {comingSoonCollections.map((collection) => {
-              const Icon = collection.icon === 'men' ? Users : collection.icon === 'couple' ? Heart : Gem;
+              const Icon = collection.icon === 'men' ? Users : collection.icon === 'couple' ? Heart : collection.icon === 'her' ? Sparkles : Gem;
               return (
                 <button className="soon-card" type="button" key={collection.id} onClick={() => setComingSoon(collection)}>
                   <span className={`soon-art ${collection.art}`}><Icon size={30} strokeWidth={1.1} /><i /></span>
@@ -668,7 +669,7 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopi
 
         <section className="care-section" id="care">
           <div className="care-inner section-pad">
-            <div className="care-heading"><div><p className="eyebrow">THE CARE SESSION</p><h2>Keep it <em>shining.</em></h2><p>Imitation jewellery is made to be worn often. A simple routine of wiping, storing and gentle polishing protects the finish and keeps the shine going.</p></div><span className="care-badge"><ShieldCheck size={15} /> CARE GUIDE</span></div>
+            <div className="care-heading"><div><p className="eyebrow">THE CARE SESSION</p><h2>Keep it <em>shining.</em></h2><p>Imitation jewellery is made to be worn often. A simple routine of wiping, storing and gentle polishing protects the finish and keeps the shine going.</p></div><span className="care-badge"><ShieldCheck size={15} /> Care &amp; Craft</span></div>
             <CareSession />
             <p className="care-disclaimer"><LockKeyhole size={13} /> Imitation jewellery may tarnish over time. These habits slow wear and help retain the finish, but they cannot stop natural ageing.</p>
           </div>
@@ -727,7 +728,7 @@ function CareSession() {
 function ComingSoonDialog({ collection, onClose, onJoin }: { collection: ComingSoonCollection; onClose: () => void; onJoin: (email: string) => void }) {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
-  const Icon = collection.icon === 'men' ? Users : collection.icon === 'couple' ? Heart : Gem;
+  const Icon = collection.icon === 'men' ? Users : collection.icon === 'couple' ? Heart : collection.icon === 'her' ? Sparkles : Gem;
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const value = email.trim().toLowerCase();

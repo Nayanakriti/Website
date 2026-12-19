@@ -594,7 +594,7 @@ section[id] { scroll-margin-top: 96px; }
 
 .soon-section { padding-top: 80px; padding-bottom: 89px; }
 .soon-note { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
-.soon-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.soon-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 .soon-card { position: relative; min-width: 0; overflow: hidden; padding: 0; border: 1px solid var(--line); background: transparent; text-align: left; cursor: pointer; }
 .soon-art { position: relative; height: 190px; display: grid; place-items: center; color: #6e4b27; background: linear-gradient(140deg, #e9dcc8, #d8c6ae); }
 .soon-art::before, .soon-art::after { position: absolute; content: ''; border: 1px solid currentColor; border-radius: 50%; transform: rotate(-35deg); }
@@ -614,6 +614,10 @@ section[id] { scroll-margin-top: 96px; }
 .soon-card.is-launched { border-color: #c9ab78; }
 .soon-card.is-launched .soon-art { background: linear-gradient(140deg, #ead9c2, #cdb596); }
 .soon-badge.launched { background: #a8782d; }
+.soon-art.has-image { background: #1d1d19; }
+.soon-art.has-image::before, .soon-art.has-image::after { display: none; }
+.soon-art.has-image > svg { display: none; }
+.soon-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 .coming-soon-dialog { grid-template-columns: .9fr 1.1fr; }
 .coming-soon-art { position: relative; min-height: 440px; display: grid; place-items: center; overflow: hidden; color: #6e4b27; background: linear-gradient(140deg, #eadfce, #d3c3ab); }
@@ -622,6 +626,10 @@ section[id] { scroll-margin-top: 96px; }
 .coming-soon-art::after { width: 46%; height: 28%; }
 .coming-soon-art > svg { position: relative; z-index: 1; }
 .coming-soon-sparkle { position: absolute; z-index: 1; right: 22px; bottom: 22px; color: #a8782d; }
+.coming-soon-art.has-image { background: #1d1d19; }
+.coming-soon-art.has-image::before, .coming-soon-art.has-image::after { display: none; }
+.coming-soon-art.has-image > svg { display: none; }
+.coming-soon-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .coming-soon-info { padding: 48px 40px; }
 .coming-soon-info h2 { margin: 0 0 12px; font: 500 40px/.98 var(--serif); }
 .coming-soon-meta { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 20px; color: var(--muted); font-size: 10px; }
@@ -661,6 +669,7 @@ section[id] { scroll-margin-top: 96px; }
 @media (max-width: 1050px) {
   .price-grid { grid-template-columns: 1fr; }
   .price-card { min-height: 210px; }
+  .soon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .care-layout { grid-template-columns: 200px minmax(0, 1fr); gap: 30px; }
 }
 

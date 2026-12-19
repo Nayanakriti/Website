@@ -42,6 +42,12 @@ import {
   saveWishlist,
   clearCustomer,
   createOrderFromCart,
+  NEWLY_CRAFTED_LIMIT,
+  addNewlyCraftedId,
+  forgetNewlyCraftedId,
+  getNewlyCraftedProducts,
+  loadNewlyCraftedIds,
+  pruneNewlyCraftedIds,
   tierOf,
   updateOrderStatus,
   type CartItem,
@@ -143,12 +149,22 @@ function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const [products, setProducts] = useState<Product[]>(() => shopifyConfigured ? [] : loadProducts());
+  const [newlyCraftedIds, setNewlyCraftedIds] = useState<string[]>(() => shopifyConfigured ? [] : loadNewlyCraftedIds(loadProducts()));
+  const newlyCrafted = useMemo(
+    () => shopifyConfigured ? [] : getNewlyCraftedProducts(products, newlyCraftedIds),
+    [products, newlyCraftedIds, shopifyConfigured],
+  );
   const [cart, setCart] = useState<CartItem[]>(() => {
     const saved = loadCart();
     // A live storefront only understands Shopify variant ids; drop stale preview ids.
     return shopifyConfigured ? saved.filter((item) => item.productId.startsWith('gid://shopify/ProductVariant/')) : saved;
   });
   const [wishlist, setWishlist] = useState<string[]>(loadWishlist);
+  useEffect(() => {
+    if (shopifyConfigured) return;
+    const valid = pruneNewlyCraftedIds(products);
+    if (valid.length !== newlyCraftedIds.length) setNewlyCraftedIds(valid);
+  }, [products, newlyCraftedIds, shopifyConfigured]);
   const [shopifyStatus, setShopifyStatus] = useState<'preview' | 'loading' | 'ready' | 'error'>(() => shopifyConfigured ? 'loading' : 'preview');
   const [shopifyError, setShopifyError] = useState('');
   const [checkoutLoading, setCheckoutLoading] = useState(false);
@@ -288,9 +304,11 @@ function App() {
       announce(`Products are managed in Shopify Admin (${shopDomain}).`);
       return;
     }
+    const exists = products.some((item) => item.id === product.id);
     setProducts((items) => items.some((item) => item.id === product.id)
       ? items.map((item) => item.id === product.id ? product : item)
       : [product, ...items]);
+    if (!exists) setNewlyCraftedIds(addNewlyCraftedId(product.id));
     announce('Your catalogue has been updated on this device.');
   };
 
@@ -300,6 +318,8 @@ function App() {
       return;
     }
     setProducts((items) => items.filter((item) => item.id !== productId));
+    setNewlyCraftedIds((ids) => ids.filter((id) => id !== productId));
+    forgetNewlyCraftedId(productId);
     setCart((items) => items.filter((item) => item.productId !== productId));
     setWishlist((ids) => ids.filter((id) => id !== productId));
     announce('Product removed from the preview catalogue.');
@@ -459,7 +479,7 @@ function App() {
   };
 
   const isPolicy = ['/privacy', '/terms', '/shipping-returns'].includes(location.pathname);
-  const sharedProps = { products, cart, wishlist, addToCart, updateCart, toggleWishlist, setProducts, saveProduct, deleteProduct, login, logout, isAuthenticated, currentCustomer, customerLogin, customerSignup, customerLogout, customerRecover, announce };
+  const sharedProps = { products, newlyCrafted, cart, wishlist, addToCart, updateCart, toggleWishlist, setProducts, saveProduct, deleteProduct, login, logout, isAuthenticated, currentCustomer, customerLogin, customerSignup, customerLogout, customerRecover, announce };
 
   return (
     <>
@@ -501,6 +521,7 @@ function App() {
 
 type SharedProps = {
   products: Product[];
+  newlyCrafted: Product[];
   cart: CartItem[];
   wishlist: string[];
   announce: (message: string) => void;
@@ -520,7 +541,7 @@ type SharedProps = {
   customerRecover: (email: string) => Promise<void>;
 };
 
-function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopifyStatus, shopifyError, shopifyProfile, openCart, openProduct, currentCustomer, customerLogin, customerSignup, customerLogout, customerRecover, announce }: SharedProps & {
+function Storefront({ products, newlyCrafted, cart, wishlist, addToCart, toggleWishlist, shopifyStatus, shopifyError, shopifyProfile, openCart, openProduct, currentCustomer, customerLogin, customerSignup, customerLogout, customerRecover, announce }: SharedProps & {
   shopifyStatus: 'preview' | 'loading' | 'ready' | 'error';
   shopifyError: string;
   shopifyProfile: ShopifyCustomerProfile | null;
@@ -578,7 +599,7 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopi
       <div className="announcement"><span>THE FIRST EDITION</span><i /> {live ? 'Now open · Secure checkout by Shopify' : 'Thoughtful adornment, arriving soon'} <i /><span>MADE TO BE KEPT</span></div>
       <header className="site-header">
         <Link className="wordmark" to="/" aria-label="Nayanakriti home"><span>Nayanakriti</span><small>EVERY DESIGN HAS A STORY</small></Link>
-        <nav className="main-nav" aria-label="Main navigation"><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#care">Care</a><a href="#story">Our story</a></nav>
+        <nav className="main-nav" aria-label="Main navigation"><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#newly-crafted">Newly</a><a href="#care">Care</a><a href="#story">Our story</a></nav>
         <div className="header-actions">
           <button className="icon-button" type="button" aria-label="Search products" onClick={() => setSearchOpen((open) => !open)}><Search size={19} /></button>
           {currentCustomer ? (
@@ -597,10 +618,10 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopi
       <main>
         <section className="hero-section">
           <div className="hero-copy"><p className="eyebrow"><span className="eyebrow-line" /> THE OPENING COLLECTION · 2027</p><h1>Jewellery for<br />your <em>own</em> kind<br />of occasion.</h1><p className="hero-description">A little heirloom feeling, a little everyday ease. Meet thoughtful pieces made to become part of your story.</p><div className="hero-actions"><button className="button button-dark" type="button" onClick={scrollToShop}>Explore the edit <ArrowRight size={16} /></button><a className="text-link" href="#story">The Nayanakriti story <ArrowDownRight size={15} /></a></div><div className="hero-footnote"><span>IMAGINED IN INDIA<br /><b>WORN YOUR WAY</b></span></div></div>
-          <div className="hero-art-wrap"><div className="hero-art-frame"><img src="/Logo/logo_1.jpeg" alt="Nayanakriti's gold eye and jewellery brand emblem" /><span className="frame-number">01 / THE BEGINNING</span></div><span className="hero-side-label">BEAUTY · TRADITION · ELEGANCE</span></div>
+          <div className="hero-art-wrap"><div className="hero-art-frame"><img src="/Logo/logo_1.jpeg" alt="Nayanakriti's gold eye and jewellery brand emblem" /><span className="frame-number">01 / THE BEGINNING</span></div><span className="hero-side-label">BEAUTY · TRADITION · ELEGANCE</span><div className="hero-seal" aria-hidden="true"><svg viewBox="0 0 140 140"><defs><path id="nayaSealPath" d="M70,70 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0" /></defs><text><textPath href="#nayaSealPath">NAYANAKRITI · HANDLED IN INDIA · </textPath></text><path d="M70 49 L83 70 L70 91 L57 70 Z" /></svg></div></div>
         </section>
 
-        <div className="ticker" aria-hidden="true"><div className="ticker-track">{Array.from({ length: 2 }).map((_, copy) => <div className="ticker-group" key={copy}>{['Premium pieces', 'Affordable everyday pieces', 'Crafted for Her', 'Crafted for Him', 'Crafted in pairs', 'Bridal Crafts', 'Care & Craft'].map((item) => <span key={`${copy}-${item}`}>{item}<i /></span>)}</div>)}</div></div>
+        <div className="ticker" aria-hidden="true"><div className="ticker-track">{Array.from({ length: 2 }).map((_, copy) => <div className="ticker-group" key={copy}>{['Premium pieces', 'Affordable everyday pieces', 'Newly Crafted', 'Crafted for Her', 'Crafted for Him', 'Crafted in pairs', 'Bridal Crafts', 'Care & Craft'].map((item) => <span key={`${copy}-${item}`}>{item}<i /></span>)}</div>)}</div></div>
 
         <section className="category-section section-pad" id="collections">
           <div className="section-heading"><div><p className="eyebrow">A PLACE FOR EVERY MOOD</p><h2>Find your <em>feeling.</em></h2></div><a className="text-link" href="#shop">All collections <ArrowRight size={15} /></a></div>
@@ -610,9 +631,9 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopi
               { name: 'Necklaces', note: 'Close to the heart', art: 'category-necklaces', category: 'Necklaces' },
               { name: 'Sets', note: 'A story in full', art: 'category-sets', category: 'Sets' },
               { name: 'Bangles', note: 'Made to move', art: 'category-bangles', category: 'Bangles' },
-            ].map((item) => (
+            ].map((item, index) => (
               <button className="category-tile" type="button" key={item.name} onClick={() => { setCategory(item.category); document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }); }}>
-                <span className={`category-art ${item.art}`}><Gem size={25} strokeWidth={1.2} /><i /></span><span className="category-label"><b>{item.name}</b><small>{item.note}</small><ArrowRight size={14} /></span>
+                <span className={`category-art ${item.art}`}><span className="category-number">0{index + 1}</span><Gem size={25} strokeWidth={1.2} /><i /></span><span className="category-label"><b>{item.name}</b><small>{item.note}</small><ArrowRight size={14} /></span>
               </button>
             ))}
           </div>
@@ -661,6 +682,17 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopi
               );
             })}
           </div>
+        </section>
+
+
+        <section className="newly-section section-pad" id="newly-crafted">
+          <div className="section-heading"><div><p className="eyebrow">JUST ADDED</p><h2>Newly <em>Crafted.</em></h2></div><span className="soon-note">The latest additions across every collection</span></div>
+          {newlyCrafted.length > 0 ? (
+            <div className="newly-grid">
+              {newlyCrafted.map((product, index) => <ProductCard key={product.id} product={product} index={index} isWishlisted={wishlist.includes(product.id)} onWishlist={() => toggleWishlist(product.id)} onOpen={() => openProduct(product)} onAdd={() => addToCart(product)} />)}
+            </div>
+          ) : <div className="newly-empty"><Sparkles size={22} /><p>New designs will appear here as they are added.</p></div>}
+          <div className="newly-footnote"><span>{newlyCrafted.length} of the latest additions</span><span>Only the newest {NEWLY_CRAFTED_LIMIT} are shown here; every piece remains in its collection.</span></div>
         </section>
 
         <section className="editorial-section"><div className="editorial-intro"><p className="eyebrow">THE STORY, IN MOTION</p><h2>Made for the<br /><em>moments between.</em></h2><p>From the first getting-ready song to the last goodbye, these are the details that make a day yours.</p><a className="button button-light" href="#shop">Shop the story <ArrowRight size={16} /></a></div><div className="reel-grid">{[{ title: 'The finishing touch', type: 'A short film is on its way', art: 'reel-one' }, { title: 'In the details', type: 'A close-up is on its way', art: 'reel-two' }, { title: 'A little movement', type: 'A reel is on its way', art: 'reel-three' }].map((item) => <div className={`reel-card ${item.art}`} key={item.title}><div className="reel-icon"><Play size={16} fill="currentColor" /></div><div className="reel-caption"><span>{item.type}</span><b>{item.title}</b></div></div>)}</div><span className="editorial-watermark">N</span></section>
@@ -1122,7 +1154,7 @@ function ProductEditor({ product, onSave, onClose }: {
 
 function Footer({ live }: { live: boolean }) {
   return (
-    <footer className="site-footer"><div className="footer-top"><div className="footer-brand"><Link className="wordmark" to="/"><span>Nayanakriti</span><small>EVERY DESIGN HAS A STORY</small></Link><p>Adornment with a story to tell.<br />Made for the moments that become yours.</p></div><div className="footer-column"><p>EXPLORE</p><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#story">Our story</a></div><div className="footer-column"><p>THE STUDIO</p><a href="#story">{live ? 'Shop the first edition' : 'Opening in 2027'}</a><a href="#care">Care session</a><Link to="/shipping-returns">Shipping &amp; returns</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div><div className="footer-social"><p>CONTACT</p><a href="mailto:infokriti011@gmail.com"><span>infokriti011@gmail.com</span><ArrowRight size={14} /></a><small>Instagram will be added after the brand account is verified.</small></div></div><div className="footer-bottom"><span>© 2026 Nayanakriti · Every design has a story</span><span>{live ? 'Shopify catalogue · Secure Shopify checkout' : 'Preview site · Sample product data · Checkout disabled'}</span><span>India <span className="footer-dot">·</span> INR ₹</span></div></footer>
+    <footer className="site-footer"><div className="footer-top"><div className="footer-brand"><Link className="wordmark" to="/"><span>Nayanakriti</span><small>EVERY DESIGN HAS A STORY</small></Link><p>Adornment with a story to tell.<br />Made for the moments that become yours.</p></div><div className="footer-column"><p>EXPLORE</p><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#newly-crafted">Newly Crafted</a><a href="#story">Our story</a></div><div className="footer-column"><p>THE STUDIO</p><a href="#story">{live ? 'Shop the first edition' : 'Opening in 2027'}</a><a href="#care">Care session</a><Link to="/shipping-returns">Shipping &amp; returns</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div><div className="footer-social"><p>CONTACT</p><a href="mailto:infokriti011@gmail.com"><span>infokriti011@gmail.com</span><ArrowRight size={14} /></a><small>Instagram will be added after the brand account is verified.</small></div></div><div className="footer-bottom"><span>© 2026 Nayanakriti · Every design has a story</span><span>{live ? 'Shopify catalogue · Secure Shopify checkout' : 'Preview site · Sample product data · Checkout disabled'}</span><span>India <span className="footer-dot">·</span> INR ₹</span></div></footer>
   );
 }
 

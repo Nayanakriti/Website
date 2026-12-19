@@ -73,6 +73,9 @@ const cartKey = 'nayanakriti.cart.v1';
 const wishlistKey = 'nayanakriti.wishlist.v1';
 const customerKey = 'nayanakriti.customer.v1';
 const ordersKey = 'nayanakriti.orders.v1';
+const newlyCraftedKey = 'nayanakriti.newlyCrafted.v1';
+
+export const NEWLY_CRAFTED_LIMIT = 4;
 
 export const seedProducts: Product[] = [
   {
@@ -155,6 +158,43 @@ export function loadProducts(): Product[] {
 
 export function saveProducts(products: Product[]) {
   writeJson(productKey, products);
+}
+
+function readNewlyCraftedIds(): string[] {
+  const ids = readJson<unknown>(newlyCraftedKey, []);
+  return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [];
+}
+
+function writeNewlyCraftedIds(ids: string[]) {
+  writeJson(newlyCraftedKey, ids);
+}
+
+export function loadNewlyCraftedIds(products: Product[], limit = NEWLY_CRAFTED_LIMIT): string[] {
+  const valid = readNewlyCraftedIds().filter((id) => products.some((product) => product.id === id));
+  const ids = valid.length ? valid : products.slice(-limit).reverse().map((product) => product.id);
+  writeNewlyCraftedIds(ids);
+  return ids;
+}
+
+export function addNewlyCraftedId(productId: string, limit = NEWLY_CRAFTED_LIMIT): string[] {
+  const current = readNewlyCraftedIds();
+  const next = [productId, ...current.filter((id) => id !== productId)].slice(0, limit);
+  writeNewlyCraftedIds(next);
+  return next;
+}
+
+export function forgetNewlyCraftedId(productId: string): void {
+  writeNewlyCraftedIds(readNewlyCraftedIds().filter((id) => id !== productId));
+}
+
+export function pruneNewlyCraftedIds(products: Product[]): string[] {
+  const valid = readNewlyCraftedIds().filter((id) => products.some((product) => product.id === id));
+  writeNewlyCraftedIds(valid);
+  return valid;
+}
+
+export function getNewlyCraftedProducts(products: Product[], ids: string[]): Product[] {
+  return ids.map((id) => products.find((product) => product.id === id)).filter((product): product is Product => Boolean(product));
 }
 
 export function loadCart(): CartItem[] {

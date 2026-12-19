@@ -75,7 +75,7 @@ const customerKey = 'nayanakriti.customer.v1';
 const ordersKey = 'nayanakriti.orders.v1';
 const newlyCraftedKey = 'nayanakriti.newlyCrafted.v1';
 
-export const NEWLY_CRAFTED_LIMIT = 4;
+export const NEWLY_CRAFTED_LIMIT = 10;
 
 export const seedProducts: Product[] = [
   {

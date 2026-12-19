@@ -78,7 +78,7 @@ type PriceTierFilter = 'all' | PriceTier;
 type ComingSoonCollection = { id: string; name: string; note: string; description: string; art: string; icon: 'her' | 'men' | 'couple' | 'bridal'; status: 'launched' | 'soon' };
 
 const comingSoonCollections: ComingSoonCollection[] = [
-  { id: 'her', name: 'Crafted for Her', note: 'For the everyday glow', description: 'Delicate chains, bright accents and easy layering pieces designed to be worn alone or mixed with what you already love. The first women’s edit is being finished with the same attention to detail as the rest of the house.', art: 'soon-her', icon: 'her', status: 'launched' },
+  { id: 'her', name: 'Crafted for Her', note: 'For the everyday glow', description: 'Delicate chains, bright accents and easy layering pieces designed to be worn alone or mixed with what you already love. The first women’s edit is here, finished with the same attention to detail as the rest of the house.', art: 'soon-her', icon: 'her', status: 'launched' },
   { id: 'mens', name: 'Crafted for Him', note: 'For everyday strength', description: "Designed for the way men actually wear jewellery — subtle chains, bold bands and pieces that move with the day. The first men's edit is being finalised with the same hand-finishing standard as the rest of the house.", art: 'soon-men', icon: 'men', status: 'soon' },
   { id: 'couple', name: 'Crafted in pairs', note: 'Made to be shared', description: 'Matching and complementary pieces for two — pendants, rings and sets designed to be worn together, with a finish that stays polished through everyday moments.', art: 'soon-couple', icon: 'couple', status: 'soon' },
   { id: 'bridal', name: 'Bridal Crafts', note: 'A celebration in full', description: 'Statement bridal sets, layering pieces and finishing accessories for weddings and engagements. Couture-level detailing is being developed for our next release.', art: 'soon-bridal', icon: 'bridal', status: 'soon' },
@@ -656,7 +656,7 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopi
                 <button className={`soon-card ${collection.status === 'launched' ? 'is-launched' : ''}`} type="button" key={collection.id} onClick={() => setComingSoon(collection)}>
                   <span className={`soon-art ${collection.art}`}><Icon size={30} strokeWidth={1.1} /><i /></span>
                   <span className="soon-label"><b>{collection.name}</b><small>{collection.note}</small><ArrowRight size={15} /></span>
-                  <span className={`soon-badge ${collection.status === 'launched' ? 'launched' : ''}`}>{collection.status === 'launched' ? 'Launching now' : 'Coming soon'}</span>
+                  <span className={`soon-badge ${collection.status === 'launched' ? 'launched' : ''}`}>{collection.status === 'launched' ? 'Available now' : 'Coming soon'}</span>
                 </button>
               );
             })}
@@ -744,7 +744,7 @@ function ComingSoonDialog({ collection, onClose, onJoin, onShop }: { collection:
         <button className="icon-button dialog-close" type="button" aria-label="Close" onClick={onClose}><X size={20} /></button>
         <div className={`coming-soon-art ${collection.art}`}><Icon size={44} strokeWidth={1.1} /><Sparkles className="coming-soon-sparkle" size={20} /></div>
         <div className="coming-soon-info">
-          <p className="eyebrow">{collection.status === 'launched' ? 'Launching now' : 'Coming soon'}</p><h2>{collection.name}</h2>
+          <p className="eyebrow">{collection.status === 'launched' ? 'Available now' : 'Coming soon'}</p><h2>{collection.name}</h2>
           <p className="dialog-description">{collection.description}</p>
           <div className="coming-soon-meta">
             {collection.status === 'launched'

@@ -621,6 +621,16 @@ function Storefront({ products, newlyCrafted, cart, wishlist, addToCart, toggleW
 
         <div className="ticker" aria-hidden="true"><div className="ticker-track">{Array.from({ length: 2 }).map((_, copy) => (<div className="ticker-group" key={copy}>{['Premium pieces', 'Affordable everyday pieces', 'Newly Crafted', 'Crafted for Her', 'Crafted for Him', 'Crafted in pairs', 'Bridal Crafts', 'Care & Craft'].map((item) => <span key={`${copy}-${item}`}>{item}<i /></span>)}<span className="ticker-set-gap" aria-hidden="true" /></div>))}</div></div>
 
+        <section className="newly-section section-pad" id="newly-crafted">
+          <div className="section-heading"><div><p className="eyebrow">JUST ADDED</p><h2>Newly <em>Crafted.</em></h2></div><span className="soon-note">The latest additions across every collection</span></div>
+          {newlyCrafted.length > 0 ? (
+            <div className="newly-grid">
+              {newlyCrafted.map((product, index) => <ProductCard key={product.id} product={product} index={index} isWishlisted={wishlist.includes(product.id)} onWishlist={() => toggleWishlist(product.id)} onOpen={() => openProduct(product)} onAdd={() => addToCart(product)} />)}
+            </div>
+          ) : <div className="newly-empty"><Sparkles size={22} /><p>New designs will appear here as they are added.</p></div>}
+          <div className="newly-footnote"><span>{newlyCrafted.length} of the latest additions</span></div>
+        </section>
+
         <section className="category-section section-pad" id="collections">
           <div className="section-heading"><div><p className="eyebrow">A PLACE FOR EVERY MOOD</p><h2>Find your <em>feeling.</em></h2></div><a className="text-link" href="#shop">All collections <ArrowRight size={15} /></a></div>
           <div className="category-grid">
@@ -656,15 +666,7 @@ function Storefront({ products, newlyCrafted, cart, wishlist, addToCart, toggleW
 
         
 
-        <section className="newly-section section-pad" id="newly-crafted">
-          <div className="section-heading"><div><p className="eyebrow">JUST ADDED</p><h2>Newly <em>Crafted.</em></h2></div><span className="soon-note">The latest additions across every collection</span></div>
-          {newlyCrafted.length > 0 ? (
-            <div className="newly-grid">
-              {newlyCrafted.map((product, index) => <ProductCard key={product.id} product={product} index={index} isWishlisted={wishlist.includes(product.id)} onWishlist={() => toggleWishlist(product.id)} onOpen={() => openProduct(product)} onAdd={() => addToCart(product)} />)}
-            </div>
-          ) : <div className="newly-empty"><Sparkles size={22} /><p>New designs will appear here as they are added.</p></div>}
-          <div className="newly-footnote"><span>{newlyCrafted.length} of the latest additions</span></div>
-        </section>
+
 
         <section className="product-section section-pad" id="shop">
           <div className="section-heading product-heading"><div><p className="eyebrow">THE FIRST EDITION</p><h2>New, with <em>meaning.</em></h2></div><p className="muted-copy">A small opening edit — every collection has Premium and Affordable / Everyday options.</p></div>

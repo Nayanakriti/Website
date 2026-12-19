@@ -77,7 +77,7 @@ type GraphQLResponse<T> = {
 
 async function storefrontRequest<T>(query: string, variables?: Record<string, unknown>): Promise<T> {
   if (!shopDomain || !storefrontToken) {
-    throw new Error('Shopify is not configured. Set VITE_SHOPIFY_STORE_DOMAIN and VITE_SHOPIFY_STOREFRONT_ACCESS_TOKEN, then rebuild the site.');
+    throw new Error('The store is not configured. Set the required environment variables, then rebuild the site.');
   }
 
   const response = await fetch(endpoint, {
@@ -88,11 +88,11 @@ async function storefrontRequest<T>(query: string, variables?: Record<string, un
     },
     body: JSON.stringify({ query, variables }),
   }).catch(() => {
-    throw new Error('Could not reach Shopify. Check the store domain and your connection.');
+    throw new Error('Could not reach the store. Check the connection.');
   });
 
   if (!response.ok) {
-    throw new Error(`Shopify request failed (${response.status}). Check the Storefront API token and API version (${apiVersion}).`);
+    throw new Error(`The store request failed (${response.status}). Check the connection and API version (${apiVersion}).`);
   }
 
   const result = (await response.json()) as GraphQLResponse<T>;
@@ -100,7 +100,7 @@ async function storefrontRequest<T>(query: string, variables?: Record<string, un
     throw new Error(result.errors.map((error) => error.message).join(' '));
   }
   if (!result.data) {
-    throw new Error('Shopify returned no data. Check the Storefront API configuration.');
+    throw new Error('The store returned no data. Check the connection.');
   }
   return result.data;
 }
@@ -247,7 +247,7 @@ export async function createShopifyCheckout(
     throw new Error(result.userErrors.map((error) => error.message).join(' '));
   }
   if (!result.cart?.checkoutUrl) {
-    throw new Error('Shopify did not return a checkout link.');
+    throw new Error('The store did not return a checkout link.');
   }
   return result.cart.checkoutUrl;
 }
@@ -367,7 +367,7 @@ export async function shopifyCustomerSignup(email: string, password: string, fir
     throw new Error(result.customerUserErrors.map((e) => e.message).join(' '));
   }
   if (!result.customer) {
-    throw new Error('Shopify did not return a customer.');
+    throw new Error('The store did not return a customer.');
   }
   return {
     id: result.customer.id,
@@ -390,7 +390,7 @@ export async function shopifyCustomerLogin(email: string, password: string): Pro
     throw new Error(result.customerUserErrors.map((e) => e.message).join(' '));
   }
   if (!result.customerAccessToken?.accessToken) {
-    throw new Error('Shopify did not return an access token.');
+    throw new Error('The store did not return an access token.');
   }
   try {
     sessionStorage.setItem('nayanakriti.customer.token', result.customerAccessToken.accessToken);
@@ -404,7 +404,7 @@ export async function fetchShopifyCustomer(token: string): Promise<ShopifyCustom
   }>(customerQuery, { customerAccessToken: token });
 
   if (!data.customer) {
-    throw new Error('Shopify customer session has expired. Please sign in again.');
+    throw new Error('Your customer session has expired. Please sign in again.');
   }
   const name = [data.customer.firstName, data.customer.lastName].filter(Boolean).join(' ').trim();
   return {
@@ -490,7 +490,7 @@ export function customerAccountRedirectUri(): string {
 /** Redirects to Shopify-hosted sign-in / account creation (new customer accounts). */
 export async function beginShopifyCustomerLogin(email?: string): Promise<void> {
   if (!shopDomain || !customerAccountClientId) {
-    throw new Error('Customer accounts are not configured. Set VITE_SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID.');
+    throw new Error('Customer accounts are not configured. Set the required customer account client ID.');
   }
   const verifier = randomString(64);
   const state = randomString(32);
@@ -524,7 +524,7 @@ async function exchangeCaToken(body: URLSearchParams): Promise<CaTokens> {
     body: body.toString(),
   });
   if (!response.ok) {
-    throw new Error(`Shopify sign-in failed (${response.status}). Please try again.`);
+    throw new Error(`Sign-in failed (${response.status}). Please try again.`);
   }
   const json = (await response.json()) as {
     access_token?: string;
@@ -533,7 +533,7 @@ async function exchangeCaToken(body: URLSearchParams): Promise<CaTokens> {
     id_token?: string;
   };
   if (!json.access_token) {
-    throw new Error('Shopify did not return an access token. Please try again.');
+    throw new Error('The store did not return an access token. Please try again.');
   }
   const tokens: CaTokens = {
     accessToken: json.access_token,
@@ -560,7 +560,7 @@ export async function completeShopifyCustomerLogin(): Promise<ShopifyCustomerPro
     sessionStorage.removeItem(caVerifierKey);
   } catch {}
   if (!code || !verifier || !state || state !== storedState) {
-    throw new Error('Shopify sign-in could not be verified. Please sign in again.');
+    throw new Error('Sign-in could not be verified. Please sign in again.');
   }
   await exchangeCaToken(new URLSearchParams({
     grant_type: 'authorization_code',
@@ -571,7 +571,7 @@ export async function completeShopifyCustomerLogin(): Promise<ShopifyCustomerPro
   }));
   const profile = await fetchCustomerAccountProfile();
   if (!profile) {
-    throw new Error('Signed in, but your Shopify profile could not be loaded.');
+    throw new Error('Signed in, but your profile could not be loaded.');
   }
   return profile;
 }

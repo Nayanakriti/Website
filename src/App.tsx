@@ -68,7 +68,6 @@ import {
   fetchShopifyProducts,
   getCustomerAccessToken,
   hasCustomerAccountSession,
-  shopDomain,
   shopifyAdminUrl,
   shopifyConfigured,
   shopifyCustomerLogin,
@@ -216,7 +215,7 @@ function App() {
     }).catch((error: unknown) => {
       if (!active) return;
       setProducts([]);
-      setShopifyError(error instanceof Error ? error.message : 'Could not load Shopify products.');
+      setShopifyError(error instanceof Error ? error.message : 'Could not load the products.');
       setShopifyStatus('error');
     });
     return () => { active = false; };
@@ -301,7 +300,7 @@ function App() {
 
   const saveProduct = (product: Product) => {
     if (shopifyConfigured) {
-      announce(`Products are managed in Shopify Admin (${shopDomain}).`);
+      announce('Products are managed in your store admin.');
       return;
     }
     const exists = products.some((item) => item.id === product.id);
@@ -314,7 +313,7 @@ function App() {
 
   const deleteProduct = (productId: string) => {
     if (shopifyConfigured) {
-      announce(`Products are managed in Shopify Admin (${shopDomain}).`);
+      announce('Products are managed in your store admin.');
       return;
     }
     setProducts((items) => items.filter((item) => item.id !== productId));
@@ -353,7 +352,7 @@ function App() {
     if (customerAccountConfigured) {
       // New customer accounts sign in on Shopify-hosted pages, then return via /account/callback.
       await beginShopifyCustomerLogin(email).catch((error: unknown) => {
-        announce(error instanceof Error ? error.message : 'Could not start Shopify sign-in.');
+        announce(error instanceof Error ? error.message : 'Could not start sign-in.');
       });
       return;
     }
@@ -383,7 +382,7 @@ function App() {
   const customerSignup = async (email: string, name: string, password: string) => {
     if (customerAccountConfigured) {
       await beginShopifyCustomerLogin(email).catch((error: unknown) => {
-        announce(error instanceof Error ? error.message : 'Could not start Shopify sign-up.');
+        announce(error instanceof Error ? error.message : 'Could not start sign-up.');
       });
       return;
     }
@@ -423,7 +422,7 @@ function App() {
       await shopifyCustomerRecover(email.trim().toLowerCase());
       return;
     }
-    throw new Error('Password recovery is only available once Shopify is connected.');
+    throw new Error('Password recovery is only available once the store is connected.');
   };
 
   const customerLogout = async () => {
@@ -442,7 +441,7 @@ function App() {
     if (cart.length === 0) return;
     if (shopifyConfigured) {
       if (shopifyStatus !== 'ready') {
-        announce('Shopify catalogue is not loaded yet. Please try again in a moment.');
+        announce('The catalogue is not loaded yet. Please try again in a moment.');
         return;
       }
       setCheckoutLoading(true);
@@ -460,7 +459,7 @@ function App() {
         setCartOpen(false);
         window.location.assign(checkoutUrl);
       } catch (error) {
-        announce(error instanceof Error ? error.message : 'Could not start Shopify checkout.');
+        announce(error instanceof Error ? error.message : 'Could not start checkout.');
       } finally {
         setCheckoutLoading(false);
       }
@@ -596,7 +595,7 @@ function Storefront({ products, newlyCrafted, cart, wishlist, addToCart, toggleW
 
   return (
     <div className="store-page">
-      <div className="announcement"><span>THE FIRST EDITION</span><i /> {live ? 'Now open · Secure checkout by Shopify' : 'Built on Shopify · Arriving soon'} <i /><span>MADE TO BE KEPT</span></div>
+      <div className="announcement"><span>THE FIRST EDITION</span><i /> {live ? 'Now open · Secure checkout' : 'Thoughtful adornment, arriving soon'} <i /><span>MADE TO BE KEPT</span></div>
       <header className="site-header">
         <Link className="wordmark" to="/" aria-label="Nayanakriti home"><span>Nayanakriti</span><small>EVERY DESIGN HAS A STORY</small></Link>
         <nav className="main-nav" aria-label="Main navigation"><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#newly-crafted">Newly</a><a href="#care">Care</a><a href="#story">Our story</a></nav>
@@ -661,11 +660,11 @@ function Storefront({ products, newlyCrafted, cart, wishlist, addToCart, toggleW
           <div className="shop-toolbar"><div className="tier-tabs" role="group" aria-label="Filter by price tier"><button type="button" aria-pressed={tierFilter === 'all'} className={tierFilter === 'all' ? 'selected' : ''} onClick={() => setTierFilter('all')}>All <span>{published.length}</span></button><button type="button" aria-pressed={tierFilter === 'premium'} className={tierFilter === 'premium' ? 'selected' : ''} onClick={() => setTierFilter('premium')}>Premium <span>{premiumCount}</span></button><button type="button" aria-pressed={tierFilter === 'affordable'} className={tierFilter === 'affordable' ? 'selected' : ''} onClick={() => setTierFilter('affordable')}>Affordable / Everyday <span>{affordableCount}</span></button></div><div className="shop-controls"><button className={`filter-button ${wishlistOnly ? 'selected' : ''}`} type="button" onClick={() => setWishlistOnly((value) => !value)}><Heart size={15} /> Saved <span>{wishlist.length}</span></button><label className="sort-select"><span>Sort</span><select aria-label="Sort products" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option></select><ChevronDown size={14} /></label></div></div>
           <div className="shop-subtoolbar"><div className="category-tabs" role="tablist" aria-label="Filter by collection">{availableCategories.map((item) => <button key={item} type="button" role="tab" aria-selected={category === item} className={category === item ? 'selected' : ''} onClick={() => { setCategory(item); setWishlistOnly(false); }}>{item}</button>)}</div><p className="tier-note">{tierFilter === 'all' ? 'All pieces' : tierFilter === 'premium' ? 'Premium: heirloom silhouettes' : 'Affordable / Everyday: everyday staples'}</p></div>
           {(query || wishlistOnly || tierFilter !== 'all') && <div className="filter-summary">{wishlistOnly ? 'Showing your saved pieces' : `Results for “${query || (tierFilter === 'premium' ? 'premium pieces' : 'affordable pieces')}”`}<button type="button" onClick={clearFilters}>Clear <X size={13} /></button></div>}
-          {shopifyStatus === 'loading' && <p className="shopify-status" role="status">Loading products from Shopify...</p>}
-          {shopifyStatus === 'error' && <p className="shopify-status error" role="alert">Shopify catalogue could not be loaded. {shopifyError}</p>}
+          {shopifyStatus === 'loading' && <p className="store-status" role="status">Loading products...</p>}
+          {shopifyStatus === 'error' && <p className="store-status error" role="alert">The catalogue could not be loaded. {shopifyError}</p>}
           <div className="product-grid">{visibleProducts.map((product, index) => <ProductCard key={product.id} product={product} index={index} isWishlisted={wishlist.includes(product.id)} onWishlist={() => toggleWishlist(product.id)} onOpen={() => openProduct(product)} onAdd={() => addToCart(product)} />)}</div>
           {visibleProducts.length === 0 && shopifyStatus !== 'loading' && shopifyStatus !== 'error' && <div className="empty-results"><Gem size={24} /><h3>No pieces found just yet.</h3><p>Try a different search, collection or price tier.</p><button className="button button-outline" type="button" onClick={clearFilters}>Clear filters</button></div>}
-          <div className="product-footnote"><span>{visibleProducts.length} {shopifyStatus === 'ready' ? 'Shopify products shown' : 'pieces in this preview'}</span><span>{shopifyStatus === 'ready' ? 'Live catalogue · Checkout by Shopify' : 'All prices and stock are sample data'}</span></div>
+          <div className="product-footnote"><span>{visibleProducts.length} {shopifyStatus === 'ready' ? 'products shown' : 'pieces in this preview'}</span><span>{shopifyStatus === 'ready' ? 'Live catalogue · Secure checkout' : 'All prices and stock are sample data'}</span></div>
         </section>
 
 <section className="soon-section section-pad" id="coming-soon">
@@ -697,7 +696,7 @@ function Storefront({ products, newlyCrafted, cart, wishlist, addToCart, toggleW
 
         <section className="editorial-section"><div className="editorial-intro"><p className="eyebrow">THE STORY, IN MOTION</p><h2>Made for the<br /><em>moments between.</em></h2><p>From the first getting-ready song to the last goodbye, these are the details that make a day yours.</p><a className="button button-light" href="#shop">Shop the story <ArrowRight size={16} /></a></div><div className="reel-grid">{[{ title: 'The finishing touch', type: 'A short film is on its way', art: 'reel-one' }, { title: 'In the details', type: 'A close-up is on its way', art: 'reel-two' }, { title: 'A little movement', type: 'A reel is on its way', art: 'reel-three' }].map((item) => <div className={`reel-card ${item.art}`} key={item.title}><div className="reel-icon"><Play size={16} fill="currentColor" /></div><div className="reel-caption"><span>{item.type}</span><b>{item.title}</b></div></div>)}</div><span className="editorial-watermark">N</span></section>
 
-        <section className="story-section section-pad" id="story"><div className="story-mark"><img src="/Logo/logo_1.jpeg" alt="Nayanakriti logo artwork" /></div><div className="story-copy"><p className="eyebrow">A NOTE FROM THE STUDIO</p><h2>Every design<br />has a <em>story.</em></h2><p>Nayanakriti begins with a simple thought: the pieces we choose should feel like us. Rooted in the beauty of Indian adornment and made for the way we live now, our first collection is taking shape one detail at a time.</p>{live ? <p>Our first edition is now open. Every piece is checked by hand before it leaves the studio, and checkout is handled securely by Shopify.</p> : <p>We are preparing our opening edit for 2027. Until then, this is a little glimpse of what is to come.</p>}<a className="text-link" href="#shop">Discover the first edit <ArrowRight size={15} /></a></div></section>
+        <section className="story-section section-pad" id="story"><div className="story-mark"><img src="/Logo/logo_1.jpeg" alt="Nayanakriti logo artwork" /></div><div className="story-copy"><p className="eyebrow">A NOTE FROM THE STUDIO</p><h2>Every design<br />has a <em>story.</em></h2><p>Nayanakriti begins with a simple thought: the pieces we choose should feel like us. Rooted in the beauty of Indian adornment and made for the way we live now, our first collection is taking shape one detail at a time.</p>{live ? <p>Our first edition is now open. Every piece is checked by hand before it leaves the studio, and checkout is handled securely.</p> : <p>We are preparing our opening edit for 2027. Until then, this is a little glimpse of what is to come.</p>}<a className="text-link" href="#shop">Discover the first edit <ArrowRight size={15} /></a></div></section>
 
         <section className="care-section" id="care">
           <div className="care-inner section-pad">
@@ -869,7 +868,7 @@ function ProductDialog({ product, isWishlisted, onClose, onAdd, onWishlist }: {
   return (
     <div className="modal-backdrop" role="presentation" onClick={onClose}><section className="product-dialog" role="dialog" aria-modal="true" aria-label={product.name} onClick={(event) => event.stopPropagation()}>
       <button className="icon-button dialog-close" type="button" aria-label="Close product details" onClick={onClose}><X size={20} /></button><div className="dialog-media"><MediaPlaceholder product={product} /></div>
-      <div className="dialog-info"><p className="eyebrow">{product.category} · {tierOf(product) === 'premium' ? 'PREMIUM' : 'AFFORDABLE'} · {product.source === 'shopify' ? 'SHOPIFY' : 'OPENING EDIT'}</p><h2>{product.name}</h2><div className="dialog-price"><b>{formatPrice(effectivePrice, product.currencyCode)}</b>{effectiveCompareAt > effectivePrice && <del>{formatPrice(effectiveCompareAt, product.currencyCode)}</del>}</div><p className="dialog-description">{product.description}</p><p className="detail-label">DETAILS</p><p className="detail-value">{product.material}</p>
+      <div className="dialog-info"><p className="eyebrow">{product.category} · {tierOf(product) === 'premium' ? 'PREMIUM' : 'AFFORDABLE'} · {product.source === 'shopify' ? 'LIVE' : 'OPENING EDIT'}</p><h2>{product.name}</h2><div className="dialog-price"><b>{formatPrice(effectivePrice, product.currencyCode)}</b>{effectiveCompareAt > effectivePrice && <del>{formatPrice(effectiveCompareAt, product.currencyCode)}</del>}</div><p className="dialog-description">{product.description}</p><p className="detail-label">DETAILS</p><p className="detail-value">{product.material}</p>
       {options.map((option) => (
         <div className="variant-picker" key={option.name}>
           <p className="detail-label">{option.name.toUpperCase()}: {selectedOptions[option.name]}</p>
@@ -896,7 +895,7 @@ function ProductDialog({ product, isWishlisted, onClose, onAdd, onWishlist }: {
         </div>
         {product.source === 'shopify' && <span className="stock-note">{effectiveInventory > 0 ? 'Available' : 'Currently unavailable'}</span>}
       </div>
-      <div className="dialog-actions"><button className="button button-dark" type="button" disabled={!purchasable} onClick={() => onAdd(variantProduct, quantity)}>{purchasable ? 'Add to bag' : 'Sold out'} <ShoppingBag size={16} /></button><button className={`icon-button save-detail ${isWishlisted ? 'active' : ''}`} type="button" aria-label={isWishlisted ? 'Remove from saved pieces' : 'Save piece'} onClick={onWishlist}><Heart size={19} fill={isWishlisted ? 'currentColor' : 'none'} /></button></div><p className="preview-note"><ShieldAlert size={14} /> {product.source === 'shopify' ? 'Checkout and payment are securely handled by Shopify.' : 'Sample product details. Checkout is not enabled in this preview.'}</p></div>
+      <div className="dialog-actions"><button className="button button-dark" type="button" disabled={!purchasable} onClick={() => onAdd(variantProduct, quantity)}>{purchasable ? 'Add to bag' : 'Sold out'} <ShoppingBag size={16} /></button><button className={`icon-button save-detail ${isWishlisted ? 'active' : ''}`} type="button" aria-label={isWishlisted ? 'Remove from saved pieces' : 'Save piece'} onClick={onWishlist}><Heart size={19} fill={isWishlisted ? 'currentColor' : 'none'} /></button></div><p className="preview-note"><ShieldAlert size={14} /> {product.source === 'shopify' ? 'Checkout and payment are securely handled.' : 'Sample product details. Checkout is not enabled in this preview.'}</p></div>
     </section></div>
   );
 }
@@ -927,7 +926,7 @@ function CartDrawer({ products, cart, updateCart, checkoutMode, checkoutLoading,
       <div className="drawer-heading"><div><p className="eyebrow">YOUR EDIT</p><h2>Your bag <span>({items.reduce((sum, item) => sum + item.quantity, 0)})</span></h2></div><button className="icon-button" type="button" aria-label="Close bag" onClick={onClose}><X size={20} /></button></div>
       {items.length === 0 ? <div className="empty-cart"><ShoppingBag size={28} /><h3>A little room for a story.</h3><p>Your bag is waiting for its first piece.</p><button className="button button-dark" type="button" onClick={onClose}>Explore the edit <ArrowRight size={15} /></button></div> : <>
         {currentCustomer && <div className="cart-customer"><b>Signed in as</b> {currentCustomer.name} ({currentCustomer.email}) <button className="button button-outline" type="button" onClick={() => { customerLogout(); onClose(); }} style={{ marginLeft: '0.5rem', fontSize: '0.85rem' }}>Sign out</button></div>}        <div className="cart-items">{items.map(({ product, quantity }) => <div className="cart-item" key={product.id}><div className="cart-thumb"><MediaPlaceholder product={product} compact /></div><div className="cart-item-info"><span className="product-category">{product.category}</span><b>{product.name}</b><span>{formatPrice(product.price, product.currencyCode)}</span><div className="quantity-control"><button type="button" aria-label={`Decrease ${product.name} quantity`} onClick={() => updateCart(product.id, quantity - 1)}><Minus size={13} /></button><span>{quantity}</span><button type="button" aria-label={`Increase ${product.name} quantity`} onClick={() => updateCart(product.id, quantity + 1)} disabled={quantity >= product.inventory}><Plus size={13} /></button></div></div><button className="remove-item" type="button" aria-label={`Remove ${product.name}`} onClick={() => updateCart(product.id, 0)}><Trash2 size={15} /></button></div>)}</div>
-        <div className="cart-summary"><div><span>Subtotal</span><b>{formatPrice(subtotal, items[0]?.product.currencyCode)}</b></div><p>{checkoutMode === 'shopify' ? 'Taxes and delivery are calculated by Shopify at checkout.' : checkoutMode === 'preview' ? 'Preview checkout — no payment is taken and the order stays in this browser.' : 'Shopify catalogue is still loading or could not be loaded. Please try again shortly.'}</p><button className="button button-dark checkout-disabled" type="button" disabled={checkoutMode === 'unavailable' || checkoutLoading} onClick={onCheckout}>{checkoutLoading ? 'Opening checkout...' : checkoutMode === 'shopify' ? 'Continue to checkout' : checkoutMode === 'preview' ? 'Place preview order' : 'Checkout unavailable'} <ArrowRight size={15} /></button><span className="checkout-note"><ShieldAlert size={13} /> {checkoutMode === 'shopify' ? 'Secure checkout is handled by Shopify.' : checkoutMode === 'preview' ? 'Connect Shopify (see README) to take real payments.' : 'Your bag is saved on this device.'}</span></div>
+        <div className="cart-summary"><div><span>Subtotal</span><b>{formatPrice(subtotal, items[0]?.product.currencyCode)}</b></div><p>{checkoutMode === 'shopify' ? 'Taxes and delivery are calculated at checkout.' : checkoutMode === 'preview' ? 'Preview checkout — no payment is taken and the order stays in this browser.' : 'The catalogue is still loading or could not be loaded. Please try again shortly.'}</p><button className="button button-dark checkout-disabled" type="button" disabled={checkoutMode === 'unavailable' || checkoutLoading} onClick={onCheckout}>{checkoutLoading ? 'Opening checkout...' : checkoutMode === 'shopify' ? 'Continue to checkout' : checkoutMode === 'preview' ? 'Place preview order' : 'Checkout unavailable'} <ArrowRight size={15} /></button><span className="checkout-note"><ShieldAlert size={13} /> {checkoutMode === 'shopify' ? 'Secure checkout is handled.' : checkoutMode === 'preview' ? 'Connect the store (see README) to take real payments.' : 'Your bag is saved on this device.'}</span></div>
       </>}
     </aside></div>
   );
@@ -955,16 +954,16 @@ function AdminPage({ products, saveProduct, deleteProduct, onBack, announce, log
     <div className="admin-shell">
       <header className="admin-topbar"><button className="admin-brand" type="button" onClick={onBack}><span className="admin-mark"><img src="/Logo/logo_4.png" alt="Nayanakriti eye emblem" /></span><span><b>Nayanakriti</b><small>STUDIO</small></span></button><div className="admin-top-actions"><button className="icon-button" type="button" aria-label="Lock studio" onClick={logout}><X size={17} /></button><Link className="admin-view-store" to="/" target="_blank">View storefront <ArrowRight size={14} /></Link></div></header>
       <div className="admin-layout">
-        <aside className="admin-sidebar"><p className="sidebar-label">WORKSPACE</p><button className={tab === 'products' ? 'active' : ''} type="button" onClick={() => setTab('products')}><Package size={17} /> Products <span>{products.length}</span></button><button className={tab === 'orders' ? 'active' : ''} type="button" onClick={() => setTab('orders')}><ShoppingBag size={17} /> Orders <span className={pendingCount > 0 ? 'badge' : 'soon-label'}>{pendingCount > 0 ? pendingCount : 'SOON'}</span></button><p className="sidebar-label sidebar-bottom-label">SETTINGS</p><button className={tab === 'settings' ? 'active' : ''} type="button" onClick={() => setTab('settings')}><Settings size={17} /> Store setup</button><div className="sidebar-status"><span className="status-dot" /> {live ? 'Connected to Shopify' : configured ? 'Shopify check needed' : 'Preview mode'}<br /><small>{live ? shopDomain : 'Changes stay in this browser'}</small></div></aside>
-        <main className="admin-main"><div className="admin-preview-alert"><ShieldAlert size={17} /><p>{live ? <><b>Live Shopify store.</b> Products, inventory and orders are managed in Shopify Admin — this studio is read-only. <a href={shopifyAdminUrl} target="_blank" rel="noreferrer">Open Shopify Admin</a></> : <><b>Preview workspace.</b> Admin access requires a password. Changes save to this browser only — connect Shopify for real orders.</>}</p></div>
+        <aside className="admin-sidebar"><p className="sidebar-label">WORKSPACE</p><button className={tab === 'products' ? 'active' : ''} type="button" onClick={() => setTab('products')}><Package size={17} /> Products <span>{products.length}</span></button><button className={tab === 'orders' ? 'active' : ''} type="button" onClick={() => setTab('orders')}><ShoppingBag size={17} /> Orders <span className={pendingCount > 0 ? 'badge' : 'soon-label'}>{pendingCount > 0 ? pendingCount : 'SOON'}</span></button><p className="sidebar-label sidebar-bottom-label">SETTINGS</p><button className={tab === 'settings' ? 'active' : ''} type="button" onClick={() => setTab('settings')}><Settings size={17} /> Store setup</button><div className="sidebar-status"><span className="status-dot" /> {live ? 'Connected' : configured ? 'Check config' : 'Preview mode'}<br /><small>Changes stay in this browser</small></div></aside>
+        <main className="admin-main"><div className="admin-preview-alert"><ShieldAlert size={17} /><p>{live ? <><b>Live store.</b> Products, inventory and orders are managed in your store admin — this studio is read-only. <a href={shopifyAdminUrl} target="_blank" rel="noreferrer">Open store admin</a></> : <><b>Preview workspace.</b> Admin access requires a password. Changes save to this browser only — connect the store for real orders.</>}</p></div>
           {tab === 'products' && <>
-            <div className="admin-page-heading"><div><p className="eyebrow">YOUR CATALOGUE</p><h1>Products</h1><p>{live ? 'Live catalogue from Shopify (read-only here).' : 'Shape the first Nayanakriti edit.'}</p></div>{!live && <button className="button button-dark" type="button" onClick={() => setEditing(null)}><Plus size={16} /> Add product</button>}</div>
-            <div className="admin-stat-grid"><div className="admin-stat"><span>Products</span><b>{products.length.toString().padStart(2, '0')}</b><small>{live ? 'In Shopify' : 'Total in this preview'}</small></div><div className="admin-stat"><span>Published</span><b>{publishedCount.toString().padStart(2, '0')}</b><small>Visible on storefront</small></div><div className="admin-stat"><span>Units in stock</span><b>{totalStock.toString().padStart(2, '0')}</b><small>{live ? 'Across variants' : 'Sample inventory only'}</small></div><div className="admin-stat"><span>Orders</span><b>{orders.length.toString().padStart(2, '0')}</b><small>{live ? 'Managed in Shopify' : 'Preview orders placed'}</small></div><div className="admin-stat admin-stat-status"><span>Store connection</span><b>{live ? 'Connected' : configured ? 'Check config' : 'Not connected'}</b><small>{live ? shopDomain : 'Shopify setup needed'}</small></div></div>
-            <div className="admin-table-heading"><div><h2>All products <span>{products.length}</span></h2><p>{live ? 'Edit products, prices and stock in Shopify Admin.' : 'Changes save locally to this browser.'}</p></div>{live ? <a className="refresh-button" href={shopifyAdminUrl} target="_blank" rel="noreferrer"><Check size={14} /> Open Shopify Admin</a> : <button className="refresh-button" type="button" onClick={() => announce('This catalogue is saved locally in your browser.')}><Check size={14} /> Saved locally</button>}</div>
+            <div className="admin-page-heading"><div><p className="eyebrow">YOUR CATALOGUE</p><h1>Products</h1><p>{live ? 'Live catalogue (read-only here).' : 'Shape the first Nayanakriti edit.'}</p></div>{!live && <button className="button button-dark" type="button" onClick={() => setEditing(null)}><Plus size={16} /> Add product</button>}</div>
+            <div className="admin-stat-grid"><div className="admin-stat"><span>Products</span><b>{products.length.toString().padStart(2, '0')}</b><small>{live ? 'In your store' : 'Total in this preview'}</small></div><div className="admin-stat"><span>Published</span><b>{publishedCount.toString().padStart(2, '0')}</b><small>Visible on storefront</small></div><div className="admin-stat"><span>Units in stock</span><b>{totalStock.toString().padStart(2, '0')}</b><small>{live ? 'Across variants' : 'Sample inventory only'}</small></div><div className="admin-stat"><span>Orders</span><b>{orders.length.toString().padStart(2, '0')}</b><small>{live ? 'Managed in your store' : 'Preview orders placed'}</small></div><div className="admin-stat admin-stat-status"><span>Store connection</span><b>{live ? 'Connected' : configured ? 'Check config' : 'Not connected'}</b><small>Setup needed</small></div></div>
+            <div className="admin-table-heading"><div><h2>All products <span>{products.length}</span></h2><p>{live ? 'Edit products, prices and stock in your store admin.' : 'Changes save locally to this browser.'}</p></div>{live ? <a className="refresh-button" href={shopifyAdminUrl} target="_blank" rel="noreferrer"><Check size={14} /> Open store admin</a> : <button className="refresh-button" type="button" onClick={() => announce('This catalogue is saved locally in your browser.')}><Check size={14} /> Saved locally</button>}</div>
             <div className="product-table-wrap"><table className="product-table"><thead><tr><th>PRODUCT</th><th>STATUS</th><th>INVENTORY</th><th>PRICE</th><th aria-label="Actions" /></tr></thead><tbody>{products.map((product) => <tr key={product.id}><td><div className="table-product"><div className={`table-thumb art-${product.art}`}><Gem size={18} strokeWidth={1.2} /></div><div><b>{product.name}</b><small>{product.category} · {tierOf(product) === 'premium' ? 'Premium' : 'Affordable'} · {product.mediaType} placeholder</small></div></div></td><td><span className={`product-status ${product.published ? 'published' : 'draft'}`}><i />{product.published ? 'Published' : 'Draft'}</span></td><td>{product.inventory} units</td><td>{formatPrice(product.price)}</td><td>{!live && <div className="table-actions"><button type="button" onClick={() => setEditing(product)}>Edit</button><button className="delete-action" type="button" aria-label={`Delete ${product.name}`} onClick={() => deleteProduct(product.id)}><Trash2 size={15} /></button></div>}</td></tr>)}</tbody></table></div>
           </>}
-          {tab === 'orders' && <div className="admin-orders-page"><div className="admin-page-heading"><div><p className="eyebrow">ORDERS</p><h1>Orders</h1><p>{live ? 'Live orders are managed in Shopify Admin.' : 'Preview orders placed through this storefront.'}</p></div></div>{live ? <div className="admin-empty-page"><div className="admin-empty-icon"><ShoppingBag size={24} /></div><p className="eyebrow">SHOPIFY ORDERS</p><h1>Orders live in Shopify.</h1><p>Payments, fulfilment and refunds for real orders are handled in Shopify Admin.</p><a className="button button-dark" href={shopifyAdminUrl} target="_blank" rel="noreferrer">Open Shopify Admin <ArrowRight size={15} /></a></div> : orders.length === 0 ? <div className="admin-empty-page"><div className="admin-empty-icon"><ShoppingBag size={24} /></div><p className="eyebrow">ORDERS</p><h1>No orders yet.</h1><p>Preview orders will appear here when a customer completes checkout.</p></div> : <><div className="admin-table-heading"><div><h2>All orders <span>{orders.length}</span></h2><p>Orders created during preview. Status can be updated below.</p></div></div><div className="product-table-wrap"><table className="product-table"><thead><tr><th>ORDER</th><th>CUSTOMER</th><th>ITEMS</th><th>SUBTOTAL</th><th>STATUS</th><th aria-label="Actions" /></tr></thead><tbody>{[...orders].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map((order) => <tr key={order.id}><td><div className="table-product"><div className="table-thumb order-thumb"><Package size={18} strokeWidth={1.2} /></div><div><b>#{order.id.replace('order-', '')}</b><small>{new Date(order.createdAt).toLocaleDateString()}</small></div></div></td><td>{order.customerEmail}</td><td>{order.items.reduce((sum, item) => sum + item.quantity, 0)} items</td><td>{formatPrice(order.subtotal)}</td><td><select value={order.status} onChange={(event) => updateOrderStatus(order.id, event.target.value as OrderStatus)} className="status-select"><option value="pending">Pending</option><option value="paid">Paid</option><option value="fulfilled">Fulfilled</option><option value="cancelled">Cancelled</option></select></td><td></td></tr>)}</tbody></table></div></>}</div>}
-          {tab === 'settings' && <div className="settings-page"><div className="admin-page-heading"><div><p className="eyebrow">GET READY FOR LAUNCH</p><h1>Store setup</h1><p>A few details to connect before taking real orders.</p></div></div><div className="setup-checklist"><SetupRow number="01" title="Create and upgrade your Shopify store" detail="Use your Shopify Partner account to create the store, then choose a paid plan so checkout and payments unlock." status={live ? 'DONE' : 'NEXT STEP'} /><SetupRow number="02" title="Add your real catalogue and media" detail="Replace sample products, prices, stock, and placeholder photos or reels with the actual collection in Shopify." status={live ? 'IN SHOPIFY' : 'NOT STARTED'} /><SetupRow number="03" title="Connect the storefront" detail="Set VITE_SHOPIFY_STORE_DOMAIN and VITE_SHOPIFY_STOREFRONT_ACCESS_TOKEN (see README), then redeploy." status={live ? 'CONNECTED' : configured ? 'CHECK CONFIG' : 'NOT CONNECTED'} /><SetupRow number="04" title="Add bank account and enable payments" detail="In Shopify Admin go to Settings → Payments: activate Shopify Payments (or Razorpay), add the payout bank account, and confirm shipping, taxes and returns." status={live ? 'IN SHOPIFY' : 'BEFORE LAUNCH'} /></div><div className="setup-callout"><CircleHelp size={18} /><p><b>No bank or payment details are stored here.</b><br />{live ? 'Payments and payouts are processed securely by Shopify. Use Shopify Admin for orders, refunds and payouts.' : 'Payment processing is intentionally disabled in this preview.'}</p></div></div>}
+          {tab === 'orders' && <div className="admin-orders-page"><div className="admin-page-heading"><div><p className="eyebrow">ORDERS</p><h1>Orders</h1><p>{live ? 'Live orders are managed in your store admin.' : 'Preview orders placed through this storefront.'}</p></div></div>{live ? <div className="admin-empty-page"><div className="admin-empty-icon"><ShoppingBag size={24} /></div><p className="eyebrow">ORDERS</p><h1>Orders are live.</h1><p>Payments, fulfilment and refunds for real orders are handled in your store admin.</p><a className="button button-dark" href={shopifyAdminUrl} target="_blank" rel="noreferrer">Open store admin <ArrowRight size={15} /></a></div> : orders.length === 0 ? <div className="admin-empty-page"><div className="admin-empty-icon"><ShoppingBag size={24} /></div><p className="eyebrow">ORDERS</p><h1>No orders yet.</h1><p>Preview orders will appear here when a customer completes checkout.</p></div> : <><div className="admin-table-heading"><div><h2>All orders <span>{orders.length}</span></h2><p>Orders created during preview. Status can be updated below.</p></div></div><div className="product-table-wrap"><table className="product-table"><thead><tr><th>ORDER</th><th>CUSTOMER</th><th>ITEMS</th><th>SUBTOTAL</th><th>STATUS</th><th aria-label="Actions" /></tr></thead><tbody>{[...orders].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map((order) => <tr key={order.id}><td><div className="table-product"><div className="table-thumb order-thumb"><Package size={18} strokeWidth={1.2} /></div><div><b>#{order.id.replace('order-', '')}</b><small>{new Date(order.createdAt).toLocaleDateString()}</small></div></div></td><td>{order.customerEmail}</td><td>{order.items.reduce((sum, item) => sum + item.quantity, 0)} items</td><td>{formatPrice(order.subtotal)}</td><td><select value={order.status} onChange={(event) => updateOrderStatus(order.id, event.target.value as OrderStatus)} className="status-select"><option value="pending">Pending</option><option value="paid">Paid</option><option value="fulfilled">Fulfilled</option><option value="cancelled">Cancelled</option></select></td><td></td></tr>)}</tbody></table></div></>}</div>}
+          {tab === 'settings' && <div className="settings-page"><div className="admin-page-heading"><div><p className="eyebrow">GET READY FOR LAUNCH</p><h1>Store setup</h1><p>A few details to connect before taking real orders.</p></div></div><div className="setup-checklist"><SetupRow number="01" title="Create and upgrade your store" detail="Use your account to create the store, then choose a paid plan so checkout and payments unlock." status={live ? 'DONE' : 'NEXT STEP'} /><SetupRow number="02" title="Add your real catalogue and media" detail="Replace sample products, prices, stock, and placeholder photos or reels with the actual collection." status={live ? 'IN STORE' : 'NOT STARTED'} /><SetupRow number="03" title="Connect the storefront" detail="Connect the storefront (see README), then redeploy." status={live ? 'CONNECTED' : configured ? 'CHECK CONFIG' : 'NOT CONNECTED'} /><SetupRow number="04" title="Add bank account and enable payments" detail="Go to Settings → Payments: activate the payment provider (or Razorpay), add the payout bank account, and confirm shipping, taxes and returns." status={live ? 'IN STORE' : 'BEFORE LAUNCH'} /></div><div className="setup-callout"><CircleHelp size={18} /><p><b>No bank or payment details are stored here.</b><br />{live ? 'Payments and payouts are processed securely. Use your store admin for orders, refunds and payouts.' : 'Payment processing is intentionally disabled in this preview.'}</p></div></div>}
         </main>
       </div>
       {editing !== undefined && <ProductEditor product={editing} onSave={update} onClose={() => setEditing(undefined)} />}
@@ -993,13 +992,13 @@ function CustomerCallbackPage({ onDone }: { onDone: (profile: ShopifyCustomerPro
     started.current = true;
     completeShopifyCustomerLogin()
       .then(onDone)
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Shopify sign-in failed.'));
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Sign-in failed.'));
   }, [onDone]);
   return (
     <main className="policy-page">
       <p className="eyebrow"><span className="eyebrow-line" /> ACCOUNT</p>
       <h1>{error ? 'Sign-in problem' : 'Signing you in…'}</h1>
-      <p>{error || 'Completing your secure Shopify sign-in.'}</p>
+      <p>{error || 'Completing your secure sign-in.'}</p>
       {error && <Link className="button button-outline" to="/">Return to storefront</Link>}
     </main>
   );
@@ -1020,7 +1019,7 @@ function CustomerDialog({ onLogin, onSignup, onRecover, onClose }: { onLogin: (e
     if (!email.includes('@')) { setError('Please enter a valid email address.'); return; }
     if (mode === 'forgot') {
       onRecover(email)
-        .then(() => setMessage(hostedAuth ? 'Redirecting you to Shopify to recover your password…' : 'If an account exists for that email, Shopify has sent a password recovery email.'))
+        .then(() => setMessage(hostedAuth ? 'Redirecting you to recover your password…' : 'If an account exists for that email, a password recovery email has been sent.'))
         .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Could not send a recovery email.'));
       return;
     }
@@ -1030,7 +1029,7 @@ function CustomerDialog({ onLogin, onSignup, onRecover, onClose }: { onLogin: (e
     else onLogin(email, name, password);
   };
   return (
-    <div className="modal-backdrop" role="presentation" onClick={onClose}><section className="product-dialog" role="dialog" aria-modal="true" aria-label="Customer account" onClick={(event) => event.stopPropagation()}><button className="icon-button dialog-close" type="button" aria-label="Close" onClick={onClose}><X size={20} /></button><div className="dialog-info"><h2>{mode === 'forgot' ? 'Forgot password' : mode === 'signup' ? 'Create account' : 'Sign in'}</h2><p>{mode === 'forgot' ? 'Enter your account email and we will help you get back in.' : hostedAuth ? 'You will be redirected to Shopify to sign in or create your account securely.' : mode === 'signup' ? 'Join Nayanakriti to save your details and track orders.' : 'Enter your email, name, and password to access your account.'}</p><form onSubmit={submit}><label className="form-field">Email address<input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" /></label>{mode !== 'forgot' && <label className="form-field">Name<input type="text" required={!hostedAuth} value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" /></label>}{mode !== 'forgot' && !hostedAuth && <label className="form-field">Password<input type="password" required value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === 'signup' ? 'Create a password (6+ characters)' : 'Your password'} /></label>}{error && <p className="dialog-description" style={{ color: '#b91c1c', marginTop: '0.5rem' }}>{error}</p>}{message && <p className="dialog-description" style={{ marginTop: '0.5rem' }}>{message}</p>}<div className="dialog-actions"><button className="button button-outline" type="button" onClick={onClose}>Cancel</button><button className="button button-dark" type="submit">{mode === 'forgot' ? 'Recover password' : hostedAuth ? 'Continue with Shopify' : mode === 'signup' ? 'Create account' : 'Sign in'} <ArrowRight size={15} /></button></div>{mode === 'signin' && <p className="dialog-switch"><button type="button" onClick={() => { setMode('forgot'); setError(''); setMessage(''); }}>Forgot password?</button></p>}<p className="dialog-switch">{mode === 'signup' ? 'Already have an account? ' : mode === 'forgot' ? 'Remembered it? ' : "Don't have an account? "}<button type="button" onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setError(''); setMessage(''); }}>{mode === 'signup' || mode === 'forgot' ? 'Sign in' : 'Create account'}</button></p></form></div></section></div>
+    <div className="modal-backdrop" role="presentation" onClick={onClose}><section className="product-dialog" role="dialog" aria-modal="true" aria-label="Customer account" onClick={(event) => event.stopPropagation()}><button className="icon-button dialog-close" type="button" aria-label="Close" onClick={onClose}><X size={20} /></button><div className="dialog-info"><h2>{mode === 'forgot' ? 'Forgot password' : mode === 'signup' ? 'Create account' : 'Sign in'}</h2><p>{mode === 'forgot' ? 'Enter your account email and we will help you get back in.' : hostedAuth ? 'You will be redirected to sign in or create your account securely.' : mode === 'signup' ? 'Join Nayanakriti to save your details and track orders.' : 'Enter your email, name, and password to access your account.'}</p><form onSubmit={submit}><label className="form-field">Email address<input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" /></label>{mode !== 'forgot' && <label className="form-field">Name<input type="text" required={!hostedAuth} value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" /></label>}{mode !== 'forgot' && !hostedAuth && <label className="form-field">Password<input type="password" required value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === 'signup' ? 'Create a password (6+ characters)' : 'Your password'} /></label>}{error && <p className="dialog-description" style={{ color: '#b91c1c', marginTop: '0.5rem' }}>{error}</p>}{message && <p className="dialog-description" style={{ marginTop: '0.5rem' }}>{message}</p>}<div className="dialog-actions"><button className="button button-outline" type="button" onClick={onClose}>Cancel</button><button className="button button-dark" type="submit">{mode === 'forgot' ? 'Recover password' : hostedAuth ? 'Continue to account' : mode === 'signup' ? 'Create account' : 'Sign in'} <ArrowRight size={15} /></button></div>{mode === 'signin' && <p className="dialog-switch"><button type="button" onClick={() => { setMode('forgot'); setError(''); setMessage(''); }}>Forgot password?</button></p>}<p className="dialog-switch">{mode === 'signup' ? 'Already have an account? ' : mode === 'forgot' ? 'Remembered it? ' : "Don't have an account? "}<button type="button" onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setError(''); setMessage(''); }}>{mode === 'signup' || mode === 'forgot' ? 'Sign in' : 'Create account'}</button></p></form></div></section></div>
   );
 }
 
@@ -1045,7 +1044,7 @@ function CustomerAccountDialog({ customer, profile, onClose, onLogout }: { custo
       ) : previewOrders.length > 0 ? (
         <div className="account-orders">{previewOrders.map((order) => <div className="account-order" key={order.id}><div><b>#{order.id.replace('order-', '')}</b><small>{new Date(order.createdAt).toLocaleDateString()} · {order.status}</small></div><b>{formatPrice(order.subtotal)}</b></div>)}</div>
       ) : (
-        <p className="dialog-description">{shopifyConfigured ? 'No orders yet. Orders you place through Shopify checkout will appear here.' : 'No preview orders yet. Place a preview order and it will appear here.'}</p>
+        <p className="dialog-description">{shopifyConfigured ? 'No orders yet. Orders you place through checkout will appear here.' : 'No preview orders yet. Place a preview order and it will appear here.'}</p>
       )}
       <div className="dialog-actions"><button className="button button-outline" type="button" onClick={onClose}>Continue shopping</button><button className="button button-dark" type="button" onClick={onLogout}>Sign out</button></div>
     </div></section></div>
@@ -1058,25 +1057,25 @@ function PolicyPage({ path, live }: { path: string; live: boolean }) {
     '/privacy': {
       title: 'Privacy policy',
       intro: live
-        ? 'When you place an order, Shopify securely processes your checkout and payment details. This website stores only your bag, wishlist and account session in your browser.'
+        ? 'When you place an order, your checkout and payment details are processed securely. This website stores only your bag, wishlist and account session in your browser.'
         : 'This preview website does not collect orders or customer payment details. Browser local storage is used only to remember sample catalogue, bag, and wishlist choices.',
       sections: live ? [
-        ['What we collect', `Order and account details are collected by Shopify and shared with Nayanakriti to fulfil your order. Contact us at ${contact} for privacy requests.`],
-        ['Payments and orders', 'Card and payment details are entered and processed by Shopify and its payment partners — never on this website. Shopify may use cookies and similar technologies at checkout.'],
+        ['What we collect', `Order and account details are collected and shared with Nayanakriti to fulfil your order. Contact us at ${contact} for privacy requests.`],
+        ['Payments and orders', 'Card and payment details are entered and processed by the payment provider and its partners — never on this website. The provider may use cookies and similar technologies at checkout.'],
         ['Your choices', 'You can ask us to access, correct or delete your personal data by emailing the studio. Order records may need to be kept for tax and legal reasons.'],
       ] : [
         ['Preview data', 'Sample product, bag, and wishlist data stays in the current browser. It is not submitted to a database.'],
-        ['Payments and orders', 'No payment processing or real order collection is enabled. Before launch, Shopify and its applicable privacy terms must govern customer data and checkout.'],
+        ['Payments and orders', 'No payment processing or real order collection is enabled. Before launch, the applicable privacy terms must govern customer data and checkout.'],
         ['Launch update required', 'Approved business contact, data retention, analytics, cookies, and customer-data practices must be added before customer use.'],
       ],
     },
     '/terms': {
       title: 'Terms of use',
       intro: live
-        ? 'By placing an order on this storefront you agree to these terms. Checkout and payment are provided by Shopify.'
+        ? 'By placing an order on this storefront you agree to these terms. Checkout and payment are provided securely.'
         : 'This is a product and brand preview, not an active retail store.',
       sections: live ? [
-        ['Orders and payment', 'An order is confirmed once Shopify accepts payment. Prices are shown in INR and may change before an order is placed.'],
+        ['Orders and payment', 'An order is confirmed once payment is accepted. Prices are shown in INR and may change before an order is placed.'],
         ['Cancellations and refunds', 'To cancel or request a refund, contact the studio promptly at the email below. Refunds are returned to the original payment method where possible.'],
         ['Contact', `Questions about an order or these terms: ${contact}.`],
       ] : [
@@ -1088,16 +1087,16 @@ function PolicyPage({ path, live }: { path: string; live: boolean }) {
     '/shipping-returns': {
       title: 'Shipping & returns',
       intro: live
-        ? 'Shipping charges, delivery timelines and returns for your order are confirmed at Shopify checkout and in your order confirmation email.'
+        ? 'Shipping charges, delivery timelines and returns for your order are confirmed at checkout and in your order confirmation email.'
         : 'Shipping and return information will be published before the store accepts real orders.',
       sections: live ? [
-        ['Shipping', 'Delivery is available across India where shown at checkout. Timelines vary by pin code and are confirmed by Shopify at checkout.'],
+        ['Shipping', 'Delivery is available across India where shown at checkout. Timelines vary by pin code and are confirmed at checkout.'],
         ['Returns and exchanges', `If something arrives damaged or incorrect, contact ${contact} within 7 days with your order number and photos. Approved returns are refunded to the original payment method.`],
-        ['Tracking', 'Tracking details are emailed by Shopify once your order ships.'],
+        ['Tracking', 'Tracking details are emailed once your order ships.'],
       ] : [
         ['Shipping', 'Delivery locations, charges, timelines, tracking, and carrier rules have not been configured.'],
         ['Returns and exchanges', 'Eligibility, reverse-pickup arrangements, refunds, replacements, and damaged-item procedures have not been published.'],
-        ['Launch update required', 'These details must be approved and configured in Shopify before checkout is enabled.'],
+        ['Launch update required', 'These details must be approved and configured before checkout is enabled.'],
       ],
     },
   } as const;
@@ -1145,7 +1144,7 @@ function ProductEditor({ product, onSave, onClose }: {
         <label className="form-field">Preview inventory<input type="number" min="0" step="1" value={form.inventory} onChange={(event) => updateField('inventory', Number(event.target.value))} /></label>
         <label className="form-field">Description<textarea rows={3} value={form.description} onChange={(event) => updateField('description', event.target.value)} placeholder="A few words about the piece" /></label><label className="form-field">Photo URL<input type="url" value={form.imageUrl} onChange={(event) => updateField('imageUrl', event.target.value)} placeholder="https://..." /></label>
         {form.mediaType !== 'photo' && <label className="form-field">Video or reel URL<input type="url" value={form.mediaUrl} onChange={(event) => updateField('mediaUrl', event.target.value)} placeholder="Direct video URL" /></label>}
-        <div className="editor-options"><label><input type="checkbox" checked={form.published} onChange={(event) => updateField('published', event.target.checked)} /> Visible in storefront</label><label><input type="checkbox" checked={form.featured} onChange={(event) => updateField('featured', event.target.checked)} /> Feature in the opening edit</label></div><p className="editor-note"><ImagePlus size={15} /> This preview accepts public media URLs. Real product assets belong in Shopify when connected.</p>
+        <div className="editor-options"><label><input type="checkbox" checked={form.published} onChange={(event) => updateField('published', event.target.checked)} /> Visible in storefront</label><label><input type="checkbox" checked={form.featured} onChange={(event) => updateField('featured', event.target.checked)} /> Feature in the opening edit</label></div><p className="editor-note"><ImagePlus size={15} /> This preview accepts public media URLs. Real product assets belong in the store when connected.</p>
         <div className="editor-actions"><button className="button button-outline" type="button" onClick={onClose}>Cancel</button><button className="button button-dark" type="submit"><Check size={15} /> Save product</button></div>
       </form>
     </section></div>
@@ -1154,7 +1153,7 @@ function ProductEditor({ product, onSave, onClose }: {
 
 function Footer({ live }: { live: boolean }) {
   return (
-    <footer className="site-footer"><div className="footer-top"><div className="footer-brand"><Link className="wordmark" to="/"><span>Nayanakriti</span><small>EVERY DESIGN HAS A STORY</small></Link><p>Adornment with a story to tell.<br />Made for the moments that become yours.</p></div><div className="footer-column"><p>EXPLORE</p><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#newly-crafted">Newly Crafted</a><a href="#story">Our story</a></div><div className="footer-column"><p>THE STUDIO</p><a href="#story">{live ? 'Shop the first edition' : 'Opening in 2027'}</a><a href="#care">Care session</a><Link to="/shipping-returns">Shipping &amp; returns</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div><div className="footer-social"><p>CONTACT</p><a href="mailto:infokriti011@gmail.com"><span>infokriti011@gmail.com</span><ArrowRight size={14} /></a><small>Instagram will be added after the brand account is verified.</small></div></div><div className="footer-bottom"><span>© 2026 Nayanakriti · Every design has a story</span><span>{live ? 'Built on Shopify · Secure checkout' : 'Built on Shopify · Preview · Checkout disabled'}</span><span>India <span className="footer-dot">·</span> INR ₹</span></div></footer>
+    <footer className="site-footer"><div className="footer-top"><div className="footer-brand"><Link className="wordmark" to="/"><span>Nayanakriti</span><small>EVERY DESIGN HAS A STORY</small></Link><p>Adornment with a story to tell.<br />Made for the moments that become yours.</p></div><div className="footer-column"><p>EXPLORE</p><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#newly-crafted">Newly Crafted</a><a href="#story">Our story</a></div><div className="footer-column"><p>THE STUDIO</p><a href="#story">{live ? 'Shop the first edition' : 'Opening in 2027'}</a><a href="#care">Care session</a><Link to="/shipping-returns">Shipping &amp; returns</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div><div className="footer-social"><p>CONTACT</p><a href="mailto:infokriti011@gmail.com"><span>infokriti011@gmail.com</span><ArrowRight size={14} /></a><small>Instagram will be added after the brand account is verified.</small></div></div><div className="footer-bottom"><span>© 2026 Nayanakriti · Every design has a story</span><span>{live ? 'Secure checkout' : 'Preview site · Sample product data · Checkout disabled'}</span><span>India <span className="footer-dot">·</span> INR ₹</span></div></footer>
   );
 }
 

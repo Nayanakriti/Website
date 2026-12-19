@@ -9,6 +9,7 @@ import {
   Gem,
   Heart,
   ImagePlus,
+  Instagram,
   LockKeyhole,
   Mail,
   Minus,
@@ -1158,7 +1159,7 @@ function ProductEditor({ product, onSave, onClose }: {
 
 function Footer({ live }: { live: boolean }) {
   return (
-    <footer className="site-footer"><div className="footer-top"><div className="footer-brand"><Link className="wordmark" to="/"><span>Nayanakriti</span><small>EVERY DESIGN HAS A STORY</small></Link><p>Adornment with a story to tell.<br />Made for the moments that become yours.</p></div><div className="footer-column"><p>EXPLORE</p><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#newly-crafted">Newly Crafted</a><a href="#story">Our story</a></div><div className="footer-column"><p>THE STUDIO</p><a href="#story">{live ? 'Shop the first edition' : 'Opening in 2027'}</a><a href="#care">Care session</a><Link to="/shipping-returns">Shipping &amp; returns</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div><div className="footer-social"><p>CONTACT</p><a href="mailto:infokriti011@gmail.com"><span>infokriti011@gmail.com</span><ArrowRight size={14} /></a><small>Instagram will be added after the brand account is verified.</small></div></div><div className="footer-bottom"><span>© 2026 Nayanakriti · Every design has a story</span><span>{live ? 'Secure checkout' : 'Preview site · Sample product data · Checkout disabled'}</span><span>India <span className="footer-dot">·</span> INR ₹</span></div></footer>
+    <footer className="site-footer"><div className="footer-top"><div className="footer-brand"><Link className="wordmark" to="/"><span>Nayanakriti</span><small>EVERY DESIGN HAS A STORY</small></Link><p>Adornment with a story to tell.<br />Made for the moments that become yours.</p></div><div className="footer-column"><p>EXPLORE</p><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#newly-crafted">Newly Crafted</a><a href="#story">Our story</a></div><div className="footer-column"><p>THE STUDIO</p><a href="#story">{live ? 'Shop the first edition' : 'Opening in 2027'}</a><a href="#care">Care session</a><Link to="/shipping-returns">Shipping &amp; returns</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div><div className="footer-social"><p>CONTACT</p><a href="mailto:infokriti011@gmail.com"><span>infokriti011@gmail.com</span><ArrowRight size={14} /></a><a href="https://www.instagram.com/nayanakriti_jewels" target="_blank" rel="noreferrer"><span>@nayanakriti_jewels</span><Instagram size={15} /></a></div></div><div className="footer-bottom"><span>© 2026 Nayanakriti · Every design has a story</span><span>{live ? 'Secure checkout' : 'Preview site · Sample product data · Checkout disabled'}</span><span>India <span className="footer-dot">·</span> INR ₹</span></div></footer>
   );
 }
 

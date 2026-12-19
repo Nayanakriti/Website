@@ -75,13 +75,13 @@ import {
 
 const categories = ['All pieces', 'Earrings', 'Necklaces', 'Sets', 'Bangles', 'Rings'];
 type PriceTierFilter = 'all' | PriceTier;
-type ComingSoonCollection = { id: string; name: string; note: string; description: string; art: string; icon: 'her' | 'men' | 'couple' | 'bridal' };
+type ComingSoonCollection = { id: string; name: string; note: string; description: string; art: string; icon: 'her' | 'men' | 'couple' | 'bridal'; status: 'launched' | 'soon' };
 
 const comingSoonCollections: ComingSoonCollection[] = [
-  { id: 'her', name: 'Crafted for Her', note: 'For the everyday glow', description: 'Delicate chains, bright accents and easy layering pieces designed to be worn alone or mixed with what you already love. The first women’s edit is being finished with the same attention to detail as the rest of the house.', art: 'soon-her', icon: 'her' },
-  { id: 'mens', name: 'Crafted for Him', note: 'For everyday strength', description: "Designed for the way men actually wear jewellery — subtle chains, bold bands and pieces that move with the day. The first men's edit is being finalised with the same hand-finishing standard as the rest of the house.", art: 'soon-men', icon: 'men' },
-  { id: 'couple', name: 'Crafted in pairs', note: 'Made to be shared', description: 'Matching and complementary pieces for two — pendants, rings and sets designed to be worn together, with a finish that stays polished through everyday moments.', art: 'soon-couple', icon: 'couple' },
-  { id: 'bridal', name: 'Bridal Crafts', note: 'A celebration in full', description: 'Statement bridal sets, layering pieces and finishing accessories for weddings and engagements. Couture-level detailing is being developed for our next release.', art: 'soon-bridal', icon: 'bridal' },
+  { id: 'her', name: 'Crafted for Her', note: 'For the everyday glow', description: 'Delicate chains, bright accents and easy layering pieces designed to be worn alone or mixed with what you already love. The first women’s edit is being finished with the same attention to detail as the rest of the house.', art: 'soon-her', icon: 'her', status: 'launched' },
+  { id: 'mens', name: 'Crafted for Him', note: 'For everyday strength', description: "Designed for the way men actually wear jewellery — subtle chains, bold bands and pieces that move with the day. The first men's edit is being finalised with the same hand-finishing standard as the rest of the house.", art: 'soon-men', icon: 'men', status: 'soon' },
+  { id: 'couple', name: 'Crafted in pairs', note: 'Made to be shared', description: 'Matching and complementary pieces for two — pendants, rings and sets designed to be worn together, with a finish that stays polished through everyday moments.', art: 'soon-couple', icon: 'couple', status: 'soon' },
+  { id: 'bridal', name: 'Bridal Crafts', note: 'A celebration in full', description: 'Statement bridal sets, layering pieces and finishing accessories for weddings and engagements. Couture-level detailing is being developed for our next release.', art: 'soon-bridal', icon: 'bridal', status: 'soon' },
 ];
 
 type CareTopic = {
@@ -647,16 +647,16 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopi
           <div className="product-footnote"><span>{visibleProducts.length} {shopifyStatus === 'ready' ? 'Shopify products shown' : 'pieces in this preview'}</span><span>{shopifyStatus === 'ready' ? 'Live catalogue · Checkout by Shopify' : 'All prices and stock are sample data'}</span></div>
         </section>
 
-        <section className="soon-section section-pad" id="coming-soon">
-          <div className="section-heading"><div><p className="eyebrow">ON THE HORIZON</p><h2>More to <em>come.</em></h2></div><span className="soon-note">Join the list for first access <ArrowRight size={14} /></span></div>
+<section className="soon-section section-pad" id="coming-soon">
+          <div className="section-heading"><div><p className="eyebrow">NOW AND NEXT</p><h2>The first <em>edit.</em></h2></div><span className="soon-note">Crafted for Her is available now; the rest follow later <ArrowRight size={14} /></span></div>
           <div className="soon-grid">
             {comingSoonCollections.map((collection) => {
               const Icon = collection.icon === 'men' ? Users : collection.icon === 'couple' ? Heart : collection.icon === 'her' ? Sparkles : Gem;
               return (
-                <button className="soon-card" type="button" key={collection.id} onClick={() => setComingSoon(collection)}>
+                <button className={`soon-card ${collection.status === 'launched' ? 'is-launched' : ''}`} type="button" key={collection.id} onClick={() => setComingSoon(collection)}>
                   <span className={`soon-art ${collection.art}`}><Icon size={30} strokeWidth={1.1} /><i /></span>
                   <span className="soon-label"><b>{collection.name}</b><small>{collection.note}</small><ArrowRight size={15} /></span>
-                  <span className="soon-badge">Coming soon</span>
+                  <span className={`soon-badge ${collection.status === 'launched' ? 'launched' : ''}`}>{collection.status === 'launched' ? 'Launching now' : 'Coming soon'}</span>
                 </button>
               );
             })}
@@ -680,7 +680,7 @@ function Storefront({ products, cart, wishlist, addToCart, toggleWishlist, shopi
       <Footer live={live} />
       {customerDialogOpen && <CustomerDialog onLogin={(email, name, password) => { customerLogin(email, name, password); setCustomerDialogOpen(false); }} onSignup={(email, name, password) => { customerSignup(email, name, password); setCustomerDialogOpen(false); }} onRecover={customerRecover} onClose={() => setCustomerDialogOpen(false)} />}
       {accountDialogOpen && currentCustomer && <CustomerAccountDialog customer={currentCustomer} profile={shopifyProfile} onClose={() => setAccountDialogOpen(false)} onLogout={() => { customerLogout(); setAccountDialogOpen(false); }} />}
-      {comingSoon && <ComingSoonDialog collection={comingSoon} onClose={() => setComingSoon(null)} onJoin={(email) => joinWaitlist(email, comingSoon.name)} />}
+      {comingSoon && <ComingSoonDialog collection={comingSoon} onClose={() => setComingSoon(null)} onJoin={(email) => joinWaitlist(email, comingSoon.name)} onShop={() => { setComingSoon(null); setCategory('All pieces'); setTierFilter('all'); scrollToShop(); }} />}
     </div>
   );
 }
@@ -725,7 +725,7 @@ function CareSession() {
   );
 }
 
-function ComingSoonDialog({ collection, onClose, onJoin }: { collection: ComingSoonCollection; onClose: () => void; onJoin: (email: string) => void }) {
+function ComingSoonDialog({ collection, onClose, onJoin, onShop }: { collection: ComingSoonCollection; onClose: () => void; onJoin: (email: string) => void; onShop: () => void }) {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const Icon = collection.icon === 'men' ? Users : collection.icon === 'couple' ? Heart : collection.icon === 'her' ? Sparkles : Gem;
@@ -744,14 +744,25 @@ function ComingSoonDialog({ collection, onClose, onJoin }: { collection: ComingS
         <button className="icon-button dialog-close" type="button" aria-label="Close" onClick={onClose}><X size={20} /></button>
         <div className={`coming-soon-art ${collection.art}`}><Icon size={44} strokeWidth={1.1} /><Sparkles className="coming-soon-sparkle" size={20} /></div>
         <div className="coming-soon-info">
-          <p className="eyebrow">COMING SOON</p><h2>{collection.name}</h2>
+          <p className="eyebrow">{collection.status === 'launched' ? 'Launching now' : 'Coming soon'}</p><h2>{collection.name}</h2>
           <p className="dialog-description">{collection.description}</p>
-          <div className="coming-soon-meta"><span><LockKeyhole size={13} /> Early access</span><span><Mail size={13} /> First to know</span></div>
-          <form onSubmit={submit}>
-            <label className="form-field">Email address<input type="email" required value={email} onChange={(event) => { setEmail(event.target.value); setError(''); }} placeholder="you@example.com" /></label>
-            {error && <p className="dialog-description" style={{ color: '#b91c1c', margin: '0' }}>{error}</p>}
-            <div className="dialog-actions"><button className="button button-outline" type="button" onClick={onClose}>Not now</button><button className="button button-dark" type="submit">Join the list <ArrowRight size={15} /></button></div>
-          </form>
+          <div className="coming-soon-meta">
+            {collection.status === 'launched'
+              ? <><span><ShieldCheck size={13} /> Available now</span><span><Gem size={13} /> The first collection</span></>
+              : <><span><LockKeyhole size={13} /> Early access</span><span><Mail size={13} /> First to know</span></>}
+          </div>
+          {collection.status === 'launched' ? (
+            <>
+              <p className="dialog-description">The opening women's edit is available now. Explore the pieces and start your bag.</p>
+              <div className="dialog-actions"><button className="button button-outline" type="button" onClick={onClose}>Not now</button><button className="button button-dark" type="button" onClick={onShop}>Shop Crafted for Her <ArrowRight size={15} /></button></div>
+            </>
+          ) : (
+            <form onSubmit={submit}>
+              <label className="form-field">Email address<input type="email" required value={email} onChange={(event) => { setEmail(event.target.value); setError(''); }} placeholder="you@example.com" /></label>
+              {error && <p className="dialog-description" style={{ color: '#b91c1c', margin: '0' }}>{error}</p>}
+              <div className="dialog-actions"><button className="button button-outline" type="button" onClick={onClose}>Not now</button><button className="button button-dark" type="submit">Join the list <ArrowRight size={15} /></button></div>
+            </form>
+          )}
         </div>
       </section>
     </div>

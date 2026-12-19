@@ -610,6 +610,9 @@ section[id] { scroll-margin-top: 96px; }
 .soon-label small { grid-column: 1; color: var(--muted); font-size: 10px; }
 .soon-label svg { grid-column: 2; grid-row: 1 / span 2; color: var(--gold); }
 .soon-badge { position: absolute; z-index: 1; top: 12px; right: 12px; padding: 6px 8px; color: #fff8eb; background: rgba(36, 36, 31, .84); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; }
+.soon-card.is-launched { border-color: #c9ab78; }
+.soon-card.is-launched .soon-art { background: linear-gradient(140deg, #ead9c2, #cdb596); }
+.soon-badge.launched { background: #a8782d; }
 
 .coming-soon-dialog { grid-template-columns: .9fr 1.1fr; }
 .coming-soon-art { position: relative; min-height: 440px; display: grid; place-items: center; overflow: hidden; color: #6e4b27; background: linear-gradient(140deg, #eadfce, #d3c3ab); }

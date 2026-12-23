@@ -593,6 +593,7 @@ section[id] { scroll-margin-top: 96px; }
 .price-kicker { display: inline-flex; align-items: center; gap: 7px; font-size: 9px; font-weight: 700; letter-spacing: .16em; }
 .price-arrow { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid currentColor; border-radius: 50%; opacity: .8; }
 .price-card b { position: relative; z-index: 1; margin-top: 8px; font: 500 40px/.9 var(--serif); }
+.price-card-sub { position: relative; z-index: 1; display: block; margin-top: 6px; font-size: 14px; line-height: 1.4; font-weight: 400; opacity: .88; max-width: 360px; }
 .price-card p { position: relative; z-index: 1; max-width: 360px; margin: 0; font-size: 12px; line-height: 1.7; opacity: .86; }
 .price-card-foot { position: relative; z-index: 1; margin-top: auto; padding-top: 18px; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; opacity: .78; }
 

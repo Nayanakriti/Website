@@ -53,7 +53,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .search-strip input { width: 100%; padding: 10px 0; border: 0; outline: 0; background: transparent; font-size: 13px; }
 .search-close { padding: 8px 0 8px 12px; border: 0; border-left: 1px solid var(--line); background: transparent; font-size: 11px; cursor: pointer; }
 
-.hero-section { position: relative; min-height: 635px; display: grid; grid-template-columns: 1.06fr .94fr; padding: 49px 9.2% 54px 10%; background: #eee7da; }
+.hero-section { position: relative; min-height: 635px; display: grid; grid-template-columns: 1.06fr .94fr; padding: 32px 9.2% 54px 10%; background: #eee7da; }
 .hero-copy { position: relative; z-index: 1; align-self: center; padding: 22px 0 22px 1.5%; animation: rise .75s .04s both; }
 .eyebrow { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; color: var(--gold); font-size: 10px; font-weight: 700; }
 .eyebrow-line { width: 28px; height: 1px; background: var(--gold); }
@@ -84,7 +84,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .hero-story-link a { color: inherit; text-decoration: none; }
 
 .section-pad { padding-right: 8.3%; padding-left: 8.3%; }
-.category-section { padding-top: 99px; padding-bottom: 103px; }
+.category-section { padding-top: 32px; padding-bottom: 103px; }
 .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 32px; position: relative; padding-right: 110px; }
 .section-number { position: absolute; top: -14px; right: 0; font: 700 64px/.9 var(--serif); color: rgba(168, 120, 45, .12); line-height: 1; pointer-events: none; }
 .section-heading .eyebrow { margin-bottom: 9px; }
@@ -112,7 +112,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .category-label small { grid-column: 1; margin-top: -6px; color: var(--muted); font-size: 10px; }
 .category-label svg { grid-column: 2; grid-row: 1 / span 2; color: var(--gold); }
 
-.product-section { padding-top: 80px; padding-bottom: 89px; background: var(--paper-light); }
+.product-section { padding-top: 32px; padding-bottom: 89px; background: var(--paper-light); }
 .product-heading { margin-bottom: 24px; }
 .muted-copy { max-width: 225px; margin: 0 0 6px; color: var(--muted); font-size: 11px; line-height: 1.6; }
 .shop-toolbar { min-height: 53px; display: flex; justify-content: space-between; align-items: center; gap: 15px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -182,7 +182,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .enquiry-card h3 { margin: 0; color: var(--ink); font: 500 19px var(--serif); }
 .enquiry-card p { margin: 0; font-size: 11px; line-height: 1.7; }
 
-.editorial-section { position: relative; min-height: 460px; display: grid; grid-template-columns: .8fr 1.2fr; align-items: center; gap: 6%; overflow: hidden; padding: 76px 8.3%; color: #f7f2e9; background: #3c5046; }
+.editorial-section { position: relative; min-height: 460px; display: grid; grid-template-columns: .8fr 1.2fr; align-items: center; gap: 6%; overflow: hidden; padding-top: 32px; padding-right: 8.3%; padding-bottom: 76px; padding-left: 8.3%; color: #f7f2e9; background: #3c5046; }
 .editorial-intro { position: relative; z-index: 1; max-width: 340px; }
 .editorial-intro .eyebrow { color: #ddc38b; }
 .editorial-intro h2 { font-size: 55px; }
@@ -201,7 +201,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .reel-caption span { font-size: 8px; }
 .reel-caption b { font: 600 18px/1 var(--serif); }
 .editorial-watermark { position: absolute; right: -8px; bottom: -111px; color: rgba(255, 255, 255, .035); font: 500 390px/.8 var(--serif); pointer-events: none; }
-.story-section { min-height: 535px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 11%; padding-top: 83px; padding-bottom: 83px; }
+.story-section { min-height: 535px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 11%; padding-top: 32px; padding-bottom: 83px; }
 .story-mark { width: min(100%, 410px); aspect-ratio: 1.06; justify-self: center; overflow: hidden; background: #e9e0d1; }
 .story-mark img { width: 100%; height: 100%; display: block; object-fit: contain; object-position: center; }
 .story-copy { position: relative; max-width: 455px; }
@@ -606,7 +606,7 @@ section[id] { scroll-margin-top: 96px; }
 .tier-chip.premium { color: #fff8eb; background: #52675b; }
 .tier-chip.affordable { color: #6b4a1d; background: #e7cfa7; }
 
-.soon-section { padding-top: 80px; padding-bottom: 89px; }
+.soon-section { padding-top: 32px; padding-bottom: 89px; }
 .soon-note { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
 .soon-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 .soon-card { position: relative; min-width: 0; overflow: hidden; padding: 0; border: 1px solid var(--line); background: transparent; text-align: left; cursor: pointer; }
@@ -633,7 +633,7 @@ section[id] { scroll-margin-top: 96px; }
 .soon-art.has-image > svg { display: none; }
 .soon-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-.trust-section { padding-top: 80px; padding-bottom: 89px; }
+.trust-section { padding-top: 32px; padding-bottom: 89px; }
 .trust-section .section-heading h2 em { color: var(--gold); }
 .trust-heading p { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
 .trust-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; padding-top: 40px; }
@@ -671,7 +671,7 @@ section[id] { scroll-margin-top: 96px; }
 .coming-soon-info .dialog-actions { margin-top: 4px; }
 
 .care-section { color: #f4efe4; background: #2b3b33; }
-.care-inner { padding-top: 90px; padding-bottom: 90px; }
+.care-inner { padding-top: 32px; padding-bottom: 90px; }
 .care-heading { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 36px; }
 .care-heading .eyebrow { color: #dcc38b; }
 .care-heading h2 { margin: 0 0 12px; font: 500 54px/.95 var(--serif); }

@@ -85,8 +85,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 .section-pad { padding-right: 8.3%; padding-left: 8.3%; }
 .category-section { padding-top: 99px; padding-bottom: 103px; }
-.section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 32px; position: relative; }
-.section-number { position: absolute; top: -14px; right: 0; font: 700 70px/.9 var(--serif); color: rgba(168, 120, 45, .12); line-height: 1; pointer-events: none; }
+.section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 32px; position: relative; padding-right: 110px; }
+.section-number { position: absolute; top: -14px; right: 0; font: 700 64px/.9 var(--serif); color: rgba(168, 120, 45, .12); line-height: 1; pointer-events: none; }
 .section-heading .eyebrow { margin-bottom: 9px; }
 .section-heading h2, .editorial-intro h2, .story-copy h2 { margin: 0; font: 500 52px/.96 var(--serif); }
 .section-heading > .text-link { margin-bottom: 8px; }

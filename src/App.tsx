@@ -601,8 +601,6 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
           <div className="newly-empty"><Sparkles size={22} /><p>New designs will appear here as they are added.</p><button className="button button-dark" type="button" onClick={() => { document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }); }}>Enquire about pieces <ArrowRight size={15} /></button></div>
         </section>
 
-        <section className="editorial-section"><div className="editorial-intro"><p className="eyebrow">THE STORY, IN MOTION</p><h2>Made for the<br /><em>moments between.</em></h2><p>From the first getting-ready song to the last goodbye, these are the details that make a day yours.</p><a className="button button-light" href="#shop">Shop the story <ArrowRight size={16} /></a></div><div className="reel-grid">{[{ title: 'The finishing touch', type: 'A short film is on its way', art: 'reel-one' }, { title: 'In the details', type: 'A close-up is on its way', art: 'reel-two' }, { title: 'A little movement', type: 'A reel is on its way', art: 'reel-three' }].map((item) => <div className={`reel-card ${item.art}`} key={item.title}><div className="reel-icon"><Play size={16} fill="currentColor" /></div><div className="reel-caption"><span>{item.type}</span><b>{item.title}</b></div></div>)}</div><span className="editorial-watermark">N</span></section>
-
         <section className="category-section section-pad" id="collections">
           <div className="section-heading"><div><p className="eyebrow">A PLACE FOR EVERY MOOD</p><h2>Find your <em>feeling.</em></h2></div><a className="text-link" href="#shop">All collections <ArrowRight size={15} /></a></div>
           <div className="category-grid">
@@ -648,7 +646,19 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
           </div>
         </section>
 
-<section className="soon-section section-pad" id="coming-soon">
+        <section className="trust-section section-pad" id="why-nayanakriti">
+          <div className="section-heading trust-heading"><div><p className="eyebrow">WHY NAYANAKRITI</p><h2>Buy with <em>confidence.</em></h2></div><p className="muted-copy">Every piece is checked by hand before it leaves the studio. We stand behind the quality, the materials and the finish.</p></div>
+          <div className="trust-grid">
+            <div className="trust-card"><ShieldCheck size={24} /><h3>Hand-finished quality</h3><p>Each piece is inspected and finished by hand before it reaches you.</p></div>
+            <div className="trust-card"><Gem size={24} /><h3>Authentic materials</h3><p>Quality imitation jewellery crafted to last, with attention to every detail.</p></div>
+            <div className="trust-card"><LockKeyhole size={24} /><h3>Secure checkout</h3><p>Your payment is processed securely. Taxes and delivery are confirmed at checkout.</p></div>
+            <div className="trust-card"><Mail size={24} /><h3>Customer support</h3><p>Enquire by email or Instagram about any piece before you reserve it.</p></div>
+          </div>
+        </section>
+
+        <section className="editorial-section"><div className="editorial-intro"><p className="eyebrow">THE STORY, IN MOTION</p><h2>Made for the<br /><em>moments between.</em></h2><p>From the first getting-ready song to the last goodbye, these are the details that make a day yours.</p><a className="button button-light" href="#shop">Shop the story <ArrowRight size={16} /></a></div><div className="reel-grid">{[{ title: 'The finishing touch', type: 'A short film is on its way', art: 'reel-one' }, { title: 'In the details', type: 'A close-up is on its way', art: 'reel-two' }, { title: 'A little movement', type: 'A reel is on its way', art: 'reel-three' }].map((item) => <div className={`reel-card ${item.art}`} key={item.title}><div className="reel-icon"><Play size={16} fill="currentColor" /></div><div className="reel-caption"><span>{item.type}</span><b>{item.title}</b></div></div>)}</div><span className="editorial-watermark">N</span></section>
+
+        <section className="soon-section section-pad" id="coming-soon">
           <div className="section-heading"><div><p className="eyebrow">NOW AND NEXT</p><h2>The first <em>edit.</em></h2></div><span className="soon-note">Crafted for Her is available now; the rest follow later <ArrowRight size={14} /></span></div>
           <div className="soon-grid">
             {comingSoonCollections.map((collection) => {

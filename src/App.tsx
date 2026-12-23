@@ -590,19 +590,20 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
 
       <main>
         <section className="hero-section">
-          <div className="hero-copy"><p className="eyebrow"><span className="eyebrow-line" /> THE OPENING COLLECTION · 2027</p><h1>Jewellery for<br />your <em>own</em> kind<br />of occasion.</h1><p className="hero-description">A little heirloom feeling, a little everyday ease. Meet thoughtful pieces made to become part of your story.</p><div className="hero-actions"><button className="button button-dark" type="button" onClick={scrollToShop}>Explore the edit <ArrowRight size={16} /></button><a className="text-link" href="#story">The Nayanakriti story <ArrowDownRight size={15} /></a></div><div className="hero-footnote"><span>IMAGINED IN INDIA<br /><b>WORN YOUR WAY</b></span></div></div>
+          <span className="hero-seal"></span>
+          <div className="hero-copy"><p className="eyebrow"><span className="eyebrow-line" /> THE OPENING COLLECTION · 2027</p><h1>Jewellery for<br />your <em>own</em> kind<br />of occasion.</h1><p className="hero-description">A little heirloom feeling, a little everyday ease. Meet thoughtful pieces made to become part of your story.</p><div className="hero-actions"><button className="button button-dark" type="button" onClick={scrollToShop}>Explore the edit <ArrowRight size={16} /></button><span className="hero-story-link"><a href="#story">The Nayanakriti story <ArrowDownRight size={14} /></a></span></div><div className="hero-footnote"><span>IMAGINED IN INDIA<br /><b>WORN YOUR WAY</b></span></div></div>
           <div className="hero-art-wrap"><div className="hero-art-frame"><img src="/Logo/logo_1.jpeg" alt="Nayanakriti's gold eye and jewellery brand emblem" /><span className="frame-number">01 / THE BEGINNING</span></div><span className="hero-side-label">BEAUTY · TRADITION · ELEGANCE</span></div>
         </section>
 
         <div className="ticker" aria-hidden="true"><div className="ticker-track">{Array.from({ length: 2 }).map((_, copy) => (<div className="ticker-group" key={copy}>{['Premium pieces', 'Affordable everyday pieces', 'Newly Crafted', 'Crafted for Her', 'Crafted for Him', 'Crafted in pairs', 'Bridal Crafts', 'Care & Craft'].map((item) => <span key={`${copy}-${item}`}><i />{item}</span>)}<span className="ticker-set-gap" aria-hidden="true" /></div>))}</div></div>
 
         <section className="newly-section section-pad" id="newly-crafted">
-          <div className="section-heading"><div><p className="eyebrow">JUST ADDED</p><h2>Newly <em>Crafted.</em></h2></div><span className="soon-note">Coming soon</span></div>
+          <div className="section-heading"><div><span className="section-number">01</span><p className="eyebrow">JUST ADDED</p><h2>Newly <em>Crafted.</em></h2></div><span className="soon-note">Coming soon</span></div>
           <div className="newly-empty"><Sparkles size={22} /><p>New designs will appear here as they are added.</p><button className="button button-dark" type="button" onClick={() => { document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }); }}>Enquire about pieces <ArrowRight size={15} /></button></div>
         </section>
 
         <section className="category-section section-pad" id="collections">
-          <div className="section-heading"><div><p className="eyebrow">A PLACE FOR EVERY MOOD</p><h2>Find your <em>feeling.</em></h2></div><a className="text-link" href="#shop">All collections <ArrowRight size={15} /></a></div>
+          <div className="section-heading"><div><span className="section-number">02</span><p className="eyebrow">A PLACE FOR EVERY MOOD</p><h2>Find your <em>feeling.</em></h2></div><a className="text-link" href="#shop">All collections <ArrowRight size={15} /></a></div>
           <div className="category-grid">
             {[
               { name: 'Earrings', note: 'Little statements', art: 'category-earrings', category: 'Earrings', image: '/collections/earrings.jpg' },
@@ -639,7 +640,7 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
 
 
         <section className="product-section section-pad" id="shop">
-          <div className="section-heading product-heading"><div><p className="eyebrow">THE FIRST EDITION</p><h2>New, with <em>meaning.</em></h2></div><p className="muted-copy">Opening soon. Enquire about any piece by email or Instagram.</p></div>
+          <div className="section-heading product-heading"><div><span className="section-number">03</span><p className="eyebrow">THE FIRST EDITION</p><h2>New, with <em>meaning.</em></h2></div><p className="muted-copy">Opening soon. Enquire about any piece by email or Instagram.</p></div>
           <div className="product-grid enquiry-grid">
             <div className="enquiry-card"><Mail size={28} /><h3>Enquire by email</h3><p>Write to us about any piece you would like to reserve or learn more about.</p><a href="mailto:infokriti011@gmail.com?subject=Enquiry · Nayanakriti" className="button button-dark">Email Nayanakriti <ArrowRight size={15} /></a></div>
             <div className="enquiry-card"><Instagram size={28} /><h3>Enquire on Instagram</h3><p>Send us a message with the piece or collection you are interested in.</p><a href="https://www.instagram.com/nayanakriti_jewels" target="_blank" rel="noreferrer" className="button button-dark">@nayanakriti_jewels <ArrowRight size={15} /></a></div>
@@ -647,7 +648,7 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
         </section>
 
         <section className="trust-section section-pad" id="why-nayanakriti">
-          <div className="section-heading trust-heading"><div><p className="eyebrow">WHY NAYANAKRITI</p><h2>Buy with <em>confidence.</em></h2></div><p className="muted-copy">Every piece is checked by hand before it leaves the studio. We stand behind the quality, the materials and the finish.</p></div>
+          <div className="section-heading trust-heading"><div><span className="section-number">04</span><p className="eyebrow">WHY NAYANAKRITI</p><h2>Buy with <em>confidence.</em></h2></div><p className="muted-copy">Every piece is checked by hand before it leaves the studio. We stand behind the quality, the materials and the finish.</p></div>
           <div className="trust-grid">
             <div className="trust-card"><ShieldCheck size={24} /><h3>Hand-finished quality</h3><p>Each piece is inspected and finished by hand before it reaches you.</p></div>
             <div className="trust-card"><Gem size={24} /><h3>Authentic materials</h3><p>Quality imitation jewellery crafted to last, with attention to every detail.</p></div>
@@ -656,10 +657,10 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
           </div>
         </section>
 
-        <section className="editorial-section"><div className="editorial-intro"><p className="eyebrow">THE STORY, IN MOTION</p><h2>Made for the<br /><em>moments between.</em></h2><p>From the first getting-ready song to the last goodbye, these are the details that make a day yours.</p><a className="button button-light" href="#shop">Shop the story <ArrowRight size={16} /></a></div><div className="reel-grid">{[{ title: 'The finishing touch', type: 'A short film is on its way', art: 'reel-one' }, { title: 'In the details', type: 'A close-up is on its way', art: 'reel-two' }, { title: 'A little movement', type: 'A reel is on its way', art: 'reel-three' }].map((item) => <div className={`reel-card ${item.art}`} key={item.title}><div className="reel-icon"><Play size={16} fill="currentColor" /></div><div className="reel-caption"><span>{item.type}</span><b>{item.title}</b></div></div>)}</div><span className="editorial-watermark">N</span></section>
+        <section className="editorial-section"><div className="editorial-intro"><span className="section-number">05</span><p className="eyebrow">THE STORY, IN MOTION</p><h2>Made for the<br /><em>moments between.</em></h2><p>From the first getting-ready song to the last goodbye, these are the details that make a day yours.</p><a className="button button-light" href="#shop">Shop the story <ArrowRight size={16} /></a></div><div className="reel-grid">{[{ title: 'The finishing touch', type: 'A short film is on its way', art: 'reel-one' }, { title: 'In the details', type: 'A close-up is on its way', art: 'reel-two' }, { title: 'A little movement', type: 'A reel is on its way', art: 'reel-three' }].map((item) => <div className={`reel-card ${item.art}`} key={item.title}><div className="reel-icon"><Play size={16} fill="currentColor" /></div><div className="reel-caption"><span>{item.type}</span><b>{item.title}</b></div></div>)}</div><span className="editorial-watermark">N</span></section>
 
         <section className="soon-section section-pad" id="coming-soon">
-          <div className="section-heading"><div><p className="eyebrow">NOW AND NEXT</p><h2>The first <em>edit.</em></h2></div><span className="soon-note">All four edits are on their way; join the list for first access <ArrowRight size={14} /></span></div>
+          <div className="section-heading"><div><span className="section-number">06</span><p className="eyebrow">NOW AND NEXT</p><h2>The first <em>edit.</em></h2></div><span className="soon-note">All four edits are on their way; join the list for first access <ArrowRight size={14} /></span></div>
           <div className="soon-grid">
             {comingSoonCollections.map((collection) => {
               const Icon = collection.icon === 'men' ? Users : collection.icon === 'couple' ? Heart : collection.icon === 'her' ? Sparkles : Gem;
@@ -677,11 +678,11 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
 
 
 
-        <section className="story-section section-pad" id="story"><div className="story-mark"><img src="/Logo/logo_1.jpeg" alt="Nayanakriti logo artwork" /></div><div className="story-copy"><p className="eyebrow">A NOTE FROM THE STUDIO</p><h2>Every design<br />has a <em>story.</em></h2><p>Nayanakriti begins with a simple thought: the pieces we choose should feel like us. Rooted in the beauty of Indian adornment and made for the way we live now, our first collection is taking shape one detail at a time.</p>{live ? <p>Our first edition is now open. Every piece is checked by hand before it leaves the studio, and checkout is handled securely.</p> : <p>We are preparing our opening edit for 2027. Until then, this is a little glimpse of what is to come.</p>}<a className="text-link" href="#shop">Discover the first edit <ArrowRight size={15} /></a></div></section>
+        <section className="story-section section-pad" id="story"><div className="story-mark"><img src="/Logo/logo_1.jpeg" alt="Nayanakriti logo artwork" /></div><div className="story-copy"><span className="section-number">07</span><p className="eyebrow">A NOTE FROM THE STUDIO</p><h2>Every design<br />has a <em>story.</em></h2><p>Nayanakriti begins with a simple thought: the pieces we choose should feel like us. Rooted in the beauty of Indian adornment and made for the way we live now, our first collection is taking shape one detail at a time.</p>{live ? <p>Our first edition is now open. Every piece is checked by hand before it leaves the studio, and checkout is handled securely.</p> : <p>We are preparing our opening edit for 2027. Until then, this is a little glimpse of what is to come.</p>}<a className="text-link" href="#shop">Discover the first edit <ArrowRight size={15} /></a></div></section>
 
         <section className="care-section" id="care">
           <div className="care-inner section-pad">
-            <div className="care-heading"><div><p className="eyebrow">THE CARE SESSION</p><h2>Keep it <em>shining.</em></h2><p>Imitation jewellery is made to be worn often. A simple routine of wiping, storing and gentle polishing protects the finish and keeps the shine going.</p></div><span className="care-badge"><ShieldCheck size={15} /> Care &amp; Craft</span></div>
+            <div className="care-heading"><div><span className="section-number">08</span><p className="eyebrow">THE CARE SESSION</p><h2>Keep it <em>shining.</em></h2><p>Imitation jewellery is made to be worn often. A simple routine of wiping, storing and gentle polishing protects the finish and keeps the shine going.</p></div><span className="care-badge"><ShieldCheck size={15} /> Care &amp; Craft</span></div>
             <CareSession />
             <p className="care-disclaimer"><LockKeyhole size={13} /> Imitation jewellery may tarnish over time. These habits slow wear and help retain the finish, but they cannot stop natural ageing.</p>
           </div>

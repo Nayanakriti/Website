@@ -758,7 +758,7 @@ section[id] { scroll-margin-top: 96px; }
   .product-grid .product-card:first-child .product-media { aspect-ratio: 16 / 10; }
 }
 
-.newly-section { color: #f4efe4; background: #202b25; padding-top: 40px; }
+.newly-section { color: #f4efe4; background: #202b25; padding-top: 96px; }
 .newly-section .section-heading h2 em { color: #d8bd85; }
 .newly-section .soon-note { color: #b9beb3; }
 .newly-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 18px; }

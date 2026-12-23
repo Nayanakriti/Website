@@ -605,13 +605,13 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
           <div className="section-heading"><div><p className="eyebrow">A PLACE FOR EVERY MOOD</p><h2>Find your <em>feeling.</em></h2></div><a className="text-link" href="#shop">All collections <ArrowRight size={15} /></a></div>
           <div className="category-grid">
             {[
-              { name: 'Earrings', note: 'Little statements', art: 'category-earrings', category: 'Earrings' },
-              { name: 'Necklaces', note: 'Close to the heart', art: 'category-necklaces', category: 'Necklaces' },
-              { name: 'Sets', note: 'A story in full', art: 'category-sets', category: 'Sets' },
-              { name: 'Bangles', note: 'Made to move', art: 'category-bangles', category: 'Bangles' },
+              { name: 'Earrings', note: 'Little statements', art: 'category-earrings', category: 'Earrings', image: '/collections/earrings.jpg' },
+              { name: 'Necklaces', note: 'Close to the heart', art: 'category-necklaces', category: 'Necklaces', image: '/collections/necklaces.jpg' },
+              { name: 'Sets', note: 'A story in full', art: 'category-sets', category: 'Sets', image: '/collections/sets.jpg' },
+              { name: 'Bangles', note: 'Made to move', art: 'category-bangles', category: 'Bangles', image: '/collections/bangles.jpg' },
             ].map((item, index) => (
               <button className="category-tile" type="button" key={item.name} onClick={() => { document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }); }}>
-                <span className={`category-art ${item.art}`}><span className="category-number">0{index + 1}</span><Gem size={25} strokeWidth={1.2} /><i /></span><span className="category-label"><b>{item.name}</b><small>{item.note}</small><ArrowRight size={14} /></span>
+                <span className={`category-art ${item.art} ${item.image ? 'has-image' : ''}`}>{item.image ? <img className="category-image" src={item.image} alt={item.name} loading="lazy" /> : <><span className="category-number">0{index + 1}</span><Gem size={25} strokeWidth={1.2} /><i /></>}</span><span className="category-label"><b>{item.name}</b><small>{item.note}</small><ArrowRight size={14} /></span>
               </button>
             ))}
           </div>

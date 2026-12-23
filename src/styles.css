@@ -754,4 +754,5 @@ section[id] { scroll-margin-top: 96px; }
 @media (max-width: 600px) {
   .newly-grid { grid-template-columns: 1fr; }
   .newly-footnote { flex-direction: column; gap: 6px; }
+  .enquiry-grid { grid-template-columns: 1fr; }
 }

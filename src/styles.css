@@ -785,3 +785,11 @@ section[id] { scroll-margin-top: 96px; }
   .newly-footnote { flex-direction: column; gap: 6px; }
   .enquiry-grid { grid-template-columns: 1fr; }
 }
+@media (max-width: 1050px) {
+  .section-heading { padding-right: 0; }
+  .section-number { position: static; display: block; font-size: 17px; color: var(--gold); margin-bottom: 6px; letter-spacing: .14em; text-transform: uppercase; }
+}
+@media (max-width: 760px) {
+  .section-heading { padding-right: 0; }
+  .section-number { position: static; display: block; font-size: 16px; color: var(--gold); margin-bottom: 5px; letter-spacing: .14em; text-transform: uppercase; }
+}

@@ -4,7 +4,6 @@ import {
   ArrowDownRight,
   ArrowRight,
   Check,
-  ChevronDown,
   CircleHelp,
   Gem,
   Heart,
@@ -79,7 +78,6 @@ import {
 } from './shopify';
 
 const categories = ['All pieces', 'Earrings', 'Necklaces', 'Sets', 'Bangles', 'Rings'];
-type PriceTierFilter = 'all' | PriceTier;
 type ComingSoonCollection = { id: string; name: string; note: string; description: string; art: string; image: string; icon: 'her' | 'men' | 'couple' | 'bridal'; status: 'launched' | 'soon' };
 
 const comingSoonCollections: ComingSoonCollection[] = [
@@ -540,7 +538,7 @@ type SharedProps = {
   customerRecover: (email: string) => Promise<void>;
 };
 
-function Storefront({ products, newlyCrafted, cart, wishlist, addToCart, toggleWishlist, shopifyStatus, shopifyError, shopifyProfile, openCart, openProduct, currentCustomer, customerLogin, customerSignup, customerLogout, customerRecover, announce }: SharedProps & {
+function Storefront({ newlyCrafted, cart, wishlist, addToCart, toggleWishlist, shopifyStatus, shopifyProfile, openCart, openProduct, currentCustomer, customerLogin, customerSignup, customerLogout, customerRecover, announce }: SharedProps & {
   shopifyStatus: 'preview' | 'loading' | 'ready' | 'error';
   shopifyError: string;
   shopifyProfile: ShopifyCustomerProfile | null;
@@ -549,36 +547,13 @@ function Storefront({ products, newlyCrafted, cart, wishlist, addToCart, toggleW
 }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('All pieces');
-  const [sortBy, setSortBy] = useState('featured');
   const [wishlistOnly, setWishlistOnly] = useState(false);
-  const [tierFilter, setTierFilter] = useState<PriceTierFilter>('all');
   const [comingSoon, setComingSoon] = useState<ComingSoonCollection | null>(null);
   const [customerDialogOpen, setCustomerDialogOpen] = useState(false);
   const [accountDialogOpen, setAccountDialogOpen] = useState(false);
   const live = shopifyStatus === 'ready';
-  const published = products.filter((product) => product.published);
-  const availableCategories = Array.from(new Set(['All pieces', ...categories.slice(1), ...published.map((product) => product.category)]));
-  const premiumCount = published.filter((product) => tierOf(product) === 'premium').length;
-  const affordableCount = published.filter((product) => tierOf(product) === 'affordable').length;
-  const visibleProducts = useMemo(() => {
-    const filtered = published.filter((product) => {
-      const matchesCategory = category === 'All pieces' || product.category === category;
-      const matchesQuery = `${product.name} ${product.category} ${product.material}`.toLowerCase().includes(query.toLowerCase());
-      const matchesWishlist = !wishlistOnly || wishlist.includes(product.id);
-      const matchesTier = tierFilter === 'all' || tierOf(product) === tierFilter;
-      return matchesCategory && matchesQuery && matchesWishlist && matchesTier;
-    });
-    return [...filtered].sort((a, b) => {
-      if (sortBy === 'price-low') return a.price - b.price;
-      if (sortBy === 'price-high') return b.price - a.price;
-      if (sortBy === 'name') return a.name.localeCompare(b.name);
-      return Number(b.featured) - Number(a.featured);
-    });
-  }, [published, category, query, sortBy, wishlistOnly, wishlist, tierFilter]);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const scrollToShop = () => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
-  const clearFilters = () => { setQuery(''); setCategory('All pieces'); setWishlistOnly(false); setTierFilter('all'); };
   const joinWaitlist = (email: string, collectionName: string) => {
     try {
       const key = 'nayanakriti.waitlist.v1';
@@ -641,7 +616,7 @@ function Storefront({ products, newlyCrafted, cart, wishlist, addToCart, toggleW
               { name: 'Sets', note: 'A story in full', art: 'category-sets', category: 'Sets' },
               { name: 'Bangles', note: 'Made to move', art: 'category-bangles', category: 'Bangles' },
             ].map((item, index) => (
-              <button className="category-tile" type="button" key={item.name} onClick={() => { setCategory(item.category); document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }); }}>
+              <button className="category-tile" type="button" key={item.name} onClick={() => { document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }); }}>
                 <span className={`category-art ${item.art}`}><span className="category-number">0{index + 1}</span><Gem size={25} strokeWidth={1.2} /><i /></span><span className="category-label"><b>{item.name}</b><small>{item.note}</small><ArrowRight size={14} /></span>
               </button>
             ))}
@@ -649,17 +624,17 @@ function Storefront({ products, newlyCrafted, cart, wishlist, addToCart, toggleW
           <div className="price-band">
             <div className="section-heading price-band-heading"><div><p className="eyebrow">TWO WAYS TO WEAR IT</p><h2>Choose your <em>register.</em></h2></div><p className="muted-copy">Premium pieces are made for presence; affordable pieces are made for every day. Both live under the same standards.</p></div>
             <div className="price-grid">
-              <button className="price-card premium" type="button" onClick={() => { setTierFilter('premium'); scrollToShop(); }}>
+              <button className="price-card premium" type="button" onClick={() => { scrollToShop(); }}>
                 <span className="price-card-top"><span className="price-kicker"><Sparkles size={13} /> PREMIUM</span><span className="price-arrow"><ArrowRight size={16} /></span></span>
                 <b>Premium pieces</b>
                 <p>Heirloom silhouettes and statement finishes, priced for the occasions that deserve a little more.</p>
-                <span className="price-card-foot">{premiumCount} {premiumCount === 1 ? 'piece' : 'pieces'} in the opening edit</span>
+                <span className="price-card-foot">Opening edit</span>
               </button>
-              <button className="price-card affordable" type="button" onClick={() => { setTierFilter('affordable'); scrollToShop(); }}>
+              <button className="price-card affordable" type="button" onClick={() => { scrollToShop(); }}>
                 <span className="price-card-top"><span className="price-kicker"><Gem size={13} /> AFFORDABLE</span><span className="price-arrow"><ArrowRight size={16} /></span></span>
                 <b>Everyday pieces</b>
                 <p>Easy-to-wear staples and thoughtful accents for the moments in between — polished, practical and always made to be kept.</p>
-                <span className="price-card-foot">{affordableCount} {affordableCount === 1 ? 'piece' : 'pieces'} in the opening edit</span>
+                <span className="price-card-foot">Opening edit</span>
               </button>
             </div>
           </div>
@@ -670,15 +645,11 @@ function Storefront({ products, newlyCrafted, cart, wishlist, addToCart, toggleW
 
 
         <section className="product-section section-pad" id="shop">
-          <div className="section-heading product-heading"><div><p className="eyebrow">THE FIRST EDITION</p><h2>New, with <em>meaning.</em></h2></div><p className="muted-copy">A small opening edit — every collection has Premium and Affordable / Everyday options.</p></div>
-          <div className="shop-toolbar"><div className="tier-tabs" role="group" aria-label="Filter by price tier"><button type="button" aria-pressed={tierFilter === 'all'} className={tierFilter === 'all' ? 'selected' : ''} onClick={() => setTierFilter('all')}>All <span>{published.length}</span></button><button type="button" aria-pressed={tierFilter === 'premium'} className={tierFilter === 'premium' ? 'selected' : ''} onClick={() => setTierFilter('premium')}>Premium <span>{premiumCount}</span></button><button type="button" aria-pressed={tierFilter === 'affordable'} className={tierFilter === 'affordable' ? 'selected' : ''} onClick={() => setTierFilter('affordable')}>Affordable / Everyday <span>{affordableCount}</span></button></div><div className="shop-controls"><button className={`filter-button ${wishlistOnly ? 'selected' : ''}`} type="button" onClick={() => setWishlistOnly((value) => !value)}><Heart size={15} /> Saved <span>{wishlist.length}</span></button><label className="sort-select"><span>Sort</span><select aria-label="Sort products" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name">Name</option></select><ChevronDown size={14} /></label></div></div>
-          <div className="shop-subtoolbar"><div className="category-tabs" role="tablist" aria-label="Filter by collection">{availableCategories.map((item) => <button key={item} type="button" role="tab" aria-selected={category === item} className={category === item ? 'selected' : ''} onClick={() => { setCategory(item); setWishlistOnly(false); }}>{item}</button>)}</div><p className="tier-note">{tierFilter === 'all' ? 'All pieces' : tierFilter === 'premium' ? 'Premium: heirloom silhouettes' : 'Affordable / Everyday: everyday staples'}</p></div>
-          {(query || wishlistOnly || tierFilter !== 'all') && <div className="filter-summary">{wishlistOnly ? 'Showing your saved pieces' : `Results for “${query || (tierFilter === 'premium' ? 'premium pieces' : 'affordable pieces')}”`}<button type="button" onClick={clearFilters}>Clear <X size={13} /></button></div>}
-          {shopifyStatus === 'loading' && <p className="store-status" role="status">Loading products...</p>}
-          {shopifyStatus === 'error' && <p className="store-status error" role="alert">The catalogue could not be loaded. {shopifyError}</p>}
-          <div className="product-grid">{visibleProducts.map((product, index) => <ProductCard key={product.id} product={product} index={index} isWishlisted={wishlist.includes(product.id)} onWishlist={() => toggleWishlist(product.id)} onOpen={() => openProduct(product)} onAdd={() => addToCart(product)} />)}</div>
-          {visibleProducts.length === 0 && shopifyStatus !== 'loading' && shopifyStatus !== 'error' && <div className="empty-results"><Gem size={24} /><h3>No pieces found just yet.</h3><p>Try a different search, collection or price tier.</p><button className="button button-outline" type="button" onClick={clearFilters}>Clear filters</button></div>}
-          <div className="product-footnote"><span>{visibleProducts.length} {shopifyStatus === 'ready' ? 'products shown' : 'pieces in this preview'}</span><span>{shopifyStatus === 'ready' ? 'Live catalogue · Secure checkout' : 'All prices and stock are sample data'}</span></div>
+          <div className="section-heading product-heading"><div><p className="eyebrow">THE FIRST EDITION</p><h2>New, with <em>meaning.</em></h2></div><p className="muted-copy">Opening soon. Enquire about any piece by email or Instagram.</p></div>
+          <div className="product-grid enquiry-grid">
+            <div className="enquiry-card"><Mail size={28} /><h3>Enquire by email</h3><p>Write to us about any piece you would like to reserve or learn more about.</p><a href="mailto:infokriti011@gmail.com?subject=Enquiry · Nayanakriti" className="button button-dark">Email Nayanakriti <ArrowRight size={15} /></a></div>
+            <div className="enquiry-card"><Instagram size={28} /><h3>Enquire on Instagram</h3><p>Send us a message with the piece or collection you are interested in.</p><a href="https://www.instagram.com/nayanakriti_jewels" target="_blank" rel="noreferrer" className="button button-dark">@nayanakriti_jewels <ArrowRight size={15} /></a></div>
+          </div>
         </section>
 
 <section className="soon-section section-pad" id="coming-soon">
@@ -717,7 +688,7 @@ function Storefront({ products, newlyCrafted, cart, wishlist, addToCart, toggleW
       <Footer live={live} />
       {customerDialogOpen && <CustomerDialog onLogin={(email, name, password) => { customerLogin(email, name, password); setCustomerDialogOpen(false); }} onSignup={(email, name, password) => { customerSignup(email, name, password); setCustomerDialogOpen(false); }} onRecover={customerRecover} onClose={() => setCustomerDialogOpen(false)} />}
       {accountDialogOpen && currentCustomer && <CustomerAccountDialog customer={currentCustomer} profile={shopifyProfile} onClose={() => setAccountDialogOpen(false)} onLogout={() => { customerLogout(); setAccountDialogOpen(false); }} />}
-      {comingSoon && <ComingSoonDialog collection={comingSoon} onClose={() => setComingSoon(null)} onJoin={(email) => joinWaitlist(email, comingSoon.name)} onShop={() => { setComingSoon(null); setCategory('All pieces'); setTierFilter('all'); scrollToShop(); }} />}
+      {comingSoon && <ComingSoonDialog collection={comingSoon} onClose={() => setComingSoon(null)} onJoin={(email) => joinWaitlist(email, comingSoon.name)} onShop={() => { setComingSoon(null); scrollToShop(); }} />}
     </div>
   );
 }

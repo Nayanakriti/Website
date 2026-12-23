@@ -3,17 +3,17 @@
 :root {
   font-family: 'DM Sans', sans-serif;
   color: #1c1a17;
-  background: #f2ece0;
+  background: #e8e4dc;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --paper: #f2ece0;
-  --paper-light: #faf6ee;
-  --paper-shadow: #ddd3bf;
+  --paper: #e8e4dc;
+  --paper-light: #f2eee6;
+  --paper-shadow: #d4cfc4;
   --ink: #1c1a17;
   --muted: #5e584d;
   --line: rgba(28, 26, 23, .15);
-  --gold: #8a6a2a;
+  --gold: #6b4e1a;
   --jade: #3f5247;
   --rose: #8a4a3a;
   --serif: 'Cormorant Garamond', Georgia, serif;
@@ -36,7 +36,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .announcement { min-height: 31px; display: flex; justify-content: center; align-items: center; gap: 16px; padding: 6px 16px; color: #fffdf7; background: #384b42; font-size: 10px; text-align: center; }
 .announcement span { color: #dcc38b; font-size: 9px; }
 .announcement i { width: 3px; height: 3px; border-radius: 50%; background: #d6bd82; }
-.site-header { height: 83px; display: grid; grid-template-columns: 1fr 1.2fr 1fr; align-items: center; padding: 0 5.2%; border-bottom: 1px solid var(--line); background: rgba(245, 241, 233, .97); }
+.site-header { height: 83px; display: grid; grid-template-columns: 1fr 1.2fr 1fr; align-items: center; padding: 0 5.2%; border-bottom: 1px solid var(--line); background: rgba(232, 228, 220, .97); }
 .wordmark { display: inline-flex; width: fit-content; flex-direction: column; text-decoration: none; }
 .wordmark > span { font: 600 30px/.85 var(--serif); color: var(--ink); }
 .wordmark small { margin-top: 7px; color: var(--gold); font-size: 8px; }

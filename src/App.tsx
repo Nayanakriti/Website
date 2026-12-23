@@ -24,7 +24,6 @@ import {
   Trash2,
   User,
   Users,
-  Video,
   X,
 } from 'lucide-react';
 import {
@@ -538,7 +537,7 @@ type SharedProps = {
   customerRecover: (email: string) => Promise<void>;
 };
 
-function Storefront({ newlyCrafted, cart, wishlist, addToCart, toggleWishlist, shopifyStatus, shopifyProfile, openCart, openProduct, currentCustomer, customerLogin, customerSignup, customerLogout, customerRecover, announce }: SharedProps & {
+function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, currentCustomer, customerLogin, customerSignup, customerLogout, customerRecover, announce }: SharedProps & {
   shopifyStatus: 'preview' | 'loading' | 'ready' | 'error';
   shopifyError: string;
   shopifyProfile: ShopifyCustomerProfile | null;
@@ -598,13 +597,12 @@ function Storefront({ newlyCrafted, cart, wishlist, addToCart, toggleWishlist, s
         <div className="ticker" aria-hidden="true"><div className="ticker-track">{Array.from({ length: 2 }).map((_, copy) => (<div className="ticker-group" key={copy}>{['Premium pieces', 'Affordable everyday pieces', 'Newly Crafted', 'Crafted for Her', 'Crafted for Him', 'Crafted in pairs', 'Bridal Crafts', 'Care & Craft'].map((item) => <span key={`${copy}-${item}`}>{item}<i /></span>)}<span className="ticker-set-gap" aria-hidden="true" /></div>))}</div></div>
 
         <section className="newly-section section-pad" id="newly-crafted">
-          <div className="section-heading"><div><p className="eyebrow">JUST ADDED</p><h2>Newly <em>Crafted.</em></h2></div><span className="soon-note">The latest additions across every collection</span></div>
-          {newlyCrafted.length > 0 ? (
-            <div className="newly-grid">
-              {newlyCrafted.map((product, index) => <ProductCard key={product.id} product={product} index={index} isWishlisted={wishlist.includes(product.id)} onWishlist={() => toggleWishlist(product.id)} onOpen={() => openProduct(product)} onAdd={() => addToCart(product)} />)}
-            </div>
-          ) : <div className="newly-empty"><Sparkles size={22} /><p>New designs will appear here as they are added.</p></div>}
-          <div className="newly-footnote"><span>{newlyCrafted.length} of the latest additions</span></div>
+          <div className="section-heading"><div><p className="eyebrow">JUST ADDED</p><h2>Newly <em>Crafted.</em></h2></div><span className="soon-note">Opening soon — enquire about the latest pieces</span></div>
+          <div className="product-grid enquiry-grid">
+            <div className="enquiry-card"><Mail size={28} /><h3>Enquire by email</h3><p>Write to us about any piece you would like to reserve or learn more about.</p><a href="mailto:infokriti011@gmail.com?subject=Enquiry · Nayanakriti" className="button button-dark">Email Nayanakriti <ArrowRight size={15} /></a></div>
+            <div className="enquiry-card"><Instagram size={28} /><h3>Enquire on Instagram</h3><p>Send us a message with the piece or collection you are interested in.</p><a href="https://www.instagram.com/nayanakriti_jewels" target="_blank" rel="noreferrer" className="button button-dark">@nayanakriti_jewels <ArrowRight size={15} /></a></div>
+          </div>
+          <div className="newly-footnote"><span>New designs will appear here as they are added.</span></div>
         </section>
 
         <section className="category-section section-pad" id="collections">
@@ -774,28 +772,6 @@ function ComingSoonDialog({ collection, onClose, onJoin, onShop }: { collection:
         </div>
       </section>
     </div>
-  );
-}
-
-function ProductCard({ product, index, isWishlisted, onWishlist, onOpen, onAdd }: {
-  product: Product;
-  index: number;
-  isWishlisted: boolean;
-  onWishlist: () => void;
-  onOpen: () => void;
-  onAdd: () => void;
-}) {
-  const discount = product.compareAt > product.price ? Math.round((1 - product.price / product.compareAt) * 100) : 0;
-  return (
-    <article className="product-card" style={{ animationDelay: `${Math.min(index, 6) * 60}ms` }}>
-      <div className="product-media" onClick={onOpen} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') onOpen(); }} aria-label={`View ${product.name}`}>
-        <MediaPlaceholder product={product} />{discount > 0 && <span className="sale-tag">-{discount}%</span>}{product.inventory === 0 && <span className="sold-out-tag">SOLD OUT</span>}
-        <span className="media-kind">{product.mediaType === 'reel' ? <Play size={10} /> : product.mediaType === 'video' ? <Video size={10} /> : <ImagePlus size={10} />}{product.mediaType} preview</span>
-        <button className={`heart-button ${isWishlisted ? 'active' : ''}`} type="button" aria-label={isWishlisted ? `Remove ${product.name} from saved pieces` : `Save ${product.name}`} onClick={(event) => { event.stopPropagation(); onWishlist(); }}><Heart size={17} fill={isWishlisted ? 'currentColor' : 'none'} /></button>
-        <button className="quick-add" type="button" disabled={product.inventory === 0} onClick={(event) => { event.stopPropagation(); onAdd(); }}>{product.inventory === 0 ? 'Unavailable' : 'Add to bag'} <Plus size={14} /></button>
-      </div>
-      <div className="product-meta"><div><p className="product-category">{product.category}</p><span className={`tier-chip ${tierOf(product)}`}>{tierOf(product) === 'premium' ? 'Premium' : 'Affordable'}</span><button type="button" className="product-name" onClick={onOpen}>{product.name}</button></div><div className="price-stack"><b>{formatPrice(product.price, product.currencyCode)}</b>{product.compareAt > product.price && <del>{formatPrice(product.compareAt, product.currencyCode)}</del>}</div></div><p className="stock-line">{product.inventory > 0 ? product.source === 'shopify' ? 'Available' : `${product.inventory} in this preview` : 'Currently unavailable'}</p>
-    </article>
   );
 }
 

@@ -644,13 +644,13 @@ section[id] { scroll-margin-top: 96px; }
 .trust-heading p { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
 .trust-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; padding-top: 40px; }
 .trust-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 30px 18px; border: 1px solid var(--line); color: var(--muted); text-align: center; border-radius: 10px; background: #ffffff; box-shadow: 0 2px 8px rgba(36, 36, 31, .06); }
-.trust-card:nth-child(1) { background: #f5ecdc; color: #5a4a2f; }
-.trust-card:nth-child(1) h3 { color: #3a2f1a; }
-.trust-card:nth-child(1) svg { color: #8a6a2f; }
+.trust-card:nth-child(1) { background: #fbe9d0; color: #5a3f1a; }
+.trust-card:nth-child(1) h3 { color: #3a2a0f; }
+.trust-card:nth-child(1) svg { color: #9a6a1f; }
 .trust-card:nth-child(2) { background: #e4efe8; color: #2f4a3a; }
 .trust-card:nth-child(2) h3 { color: #1f3a2a; }
 .trust-card:nth-child(2) svg { color: #3f7a5a; }
-.trust-card:nth-child(3) { background: #e3ecf5; color: #2f3f5a; }
+.trust-card:nth-child(3) { background: #dce8f5; color: #1f3f5a; }
 .trust-card:nth-child(3) h3 { color: #1f2f4a; }
 .trust-card:nth-child(3) svg { color: #3f5f8a; }
 .trust-card:nth-child(4) { background: #f2e4ec; color: #5a2f4a; }

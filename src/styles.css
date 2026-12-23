@@ -179,7 +179,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .empty-results p { margin: 7px 0 20px; font-size: 12px; }
 .product-footnote { display: flex; justify-content: space-between; margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--line); color: #807a6d; font-size: 9px; }
 .enquiry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; padding-top: 30px; }
-.enquiry-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; padding: 40px 18px; border: 1px solid var(--line); color: var(--muted); text-align: center; border-radius: 10px; background: var(--paper-light); box-shadow: 0 4px 14px rgba(28, 26, 23, .08); transition: transform .25s ease, box-shadow .25s ease; }
+.enquiry-card:nth-child(1) { background: url('/card-images/enquire-by-email.png'); background-size: cover; background-position: center; }
+.enquiry-card:nth-child(2) { background: url('/card-images/enquire-on-instagram.png'); background-size: cover; background-position: center; }
+.enquiry-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; padding: 40px 18px; border: 1px solid var(--line); color: #fff; text-align: center; border-radius: 10px; box-shadow: 0 4px 14px rgba(28, 26, 23, .08); transition: transform .25s ease, box-shadow .25s ease; }
 .enquiry-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(36, 36, 31, .12); }
 .enquiry-card h3 { margin: 0; color: var(--ink); font: 500 19px var(--serif); }
 .enquiry-card p { margin: 0; font-size: 11px; line-height: 1.7; }
@@ -642,7 +644,11 @@ section[id] { scroll-margin-top: 96px; }
 .trust-section .section-heading h2 em { color: var(--gold); }
 .trust-heading p { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
 .trust-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; padding-top: 40px; }
-.trust-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 30px 18px; border: 1px solid var(--line); color: var(--muted); text-align: center; border-radius: 10px; background: var(--paper-light); box-shadow: 0 4px 14px rgba(28, 26, 23, .08); transition: transform .25s ease, box-shadow .25s ease; }
+.trust-card:nth-child(1) { background: url('/card-images/hand-inspected.png'); background-size: cover; background-position: center; }
+.trust-card:nth-child(2) { background: url('/card-images/authentic-materials.png'); background-size: cover; background-position: center; }
+.trust-card:nth-child(3) { background: url('/card-images/secure-checkout.png'); background-size: cover; background-position: center; }
+.trust-card:nth-child(4) { background: url('/card-images/customer-support.png'); background-size: cover; background-position: center; }
+.trust-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 30px 18px; border: 1px solid var(--line); color: #fff; text-align: center; border-radius: 10px; box-shadow: 0 4px 14px rgba(28, 26, 23, .08); transition: transform .25s ease, box-shadow .25s ease; }
 .trust-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(36, 36, 31, .12); }
 .trust-card svg { color: var(--gold); }
 .trust-card h3 { margin: 0; color: var(--ink); font: 600 17px/1 var(--serif); }

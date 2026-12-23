@@ -594,7 +594,7 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
           <div className="hero-art-wrap"><div className="hero-art-frame"><img src="/Logo/logo_1.jpeg" alt="Nayanakriti's gold eye and jewellery brand emblem" /><span className="frame-number">01 / THE BEGINNING</span></div><span className="hero-side-label">BEAUTY · TRADITION · ELEGANCE</span></div>
         </section>
 
-        <div className="ticker" aria-hidden="true"><div className="ticker-track">{Array.from({ length: 2 }).map((_, copy) => (<div className="ticker-group" key={copy}>{['Premium pieces', 'Affordable everyday pieces', 'Newly Crafted', 'Crafted for Her', 'Crafted for Him', 'Crafted in pairs', 'Bridal Crafts', 'Care & Craft'].map((item) => <span key={`${copy}-${item}`}>{item}<i /></span>)}<span className="ticker-set-gap" aria-hidden="true" /></div>))}</div></div>
+        <div className="ticker" aria-hidden="true"><div className="ticker-track">{Array.from({ length: 2 }).map((_, copy) => (<div className="ticker-group" key={copy}>{['Premium pieces', 'Affordable everyday pieces', 'Newly Crafted', 'Crafted for Her', 'Crafted for Him', 'Crafted in pairs', 'Bridal Crafts', 'Care & Craft'].map((item) => <span key={`${copy}-${item}`}><i />{item}</span>)}<span className="ticker-set-gap" aria-hidden="true" /></div>))}</div></div>
 
         <section className="newly-section section-pad" id="newly-crafted">
           <div className="section-heading"><div><p className="eyebrow">JUST ADDED</p><h2>Newly <em>Crafted.</em></h2></div><span className="soon-note">Coming soon</span></div>

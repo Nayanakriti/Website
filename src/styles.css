@@ -191,7 +191,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .editorial-intro h2 em { color: #dfc790; }
 .editorial-intro > p:not(.eyebrow) { max-width: 300px; margin: 19px 0 23px; color: #d4d8cf; font-size: 12px; line-height: 1.75; }
 .reel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 12px; }
-.reel-card { position: relative; aspect-ratio: .72; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 14px; background: #d6c6af; transition: transform .25s ease, box-shadow .25s ease; }
+.reel-card { position: relative; aspect-ratio: .72; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 14px; background: var(--paper-light); transition: transform .25s ease, box-shadow .25s ease; }
 .reel-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(36, 36, 31, .12); }
 .reel-card::before, .reel-card::after { position: absolute; content: ''; border: 1px solid rgba(255, 255, 255, .5); border-radius: 50%; transform: rotate(36deg); }
 .reel-card::before { top: 17%; left: 17%; width: 66%; height: 48%; }

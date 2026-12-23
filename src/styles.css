@@ -2,20 +2,20 @@
 
 :root {
   font-family: 'DM Sans', sans-serif;
-  color: #1a1a18;
-  background: #faf7f1;
+  color: #1c1a17;
+  background: #f2ece0;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --paper: #faf7f1;
-  --paper-light: #ffffff;
-  --paper-shadow: #e6e0d4;
-  --ink: #1a1a18;
-  --muted: #6b665c;
-  --line: rgba(26, 26, 24, .14);
-  --gold: #9a7a3a;
-  --jade: #4a5f52;
-  --rose: #9a5a4a;
+  --paper: #f2ece0;
+  --paper-light: #faf6ee;
+  --paper-shadow: #ddd3bf;
+  --ink: #1c1a17;
+  --muted: #5e584d;
+  --line: rgba(28, 26, 23, .15);
+  --gold: #8a6a2a;
+  --jade: #3f5247;
+  --rose: #8a4a3a;
   --serif: 'Cormorant Garamond', Georgia, serif;
 }
 

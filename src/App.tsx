@@ -572,7 +572,7 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
       <div className="announcement"><span>THE FIRST EDITION</span><i /> {live ? 'Now open · Secure checkout' : 'Thoughtful adornment, arriving soon'} <i /><span>MADE TO BE KEPT</span></div>
       <header className="site-header">
         <Link className="wordmark" to="/" aria-label="Nayanakriti home"><span>Nayanakriti</span><small>EVERY DESIGN HAS A STORY</small></Link>
-        <nav className="main-nav" aria-label="Main navigation"><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#newly-crafted">Newly</a><a href="#care">Care</a><a href="#story">Our story</a></nav>
+        <nav className="main-nav" aria-label="Main navigation"><a href="#shop">Shop all</a><a href="#collections">Collections</a><a href="#newly-crafted">New</a><a href="#care">Care</a><a href="#story">Our story</a></nav>
         <div className="header-actions">
           <button className="icon-button" type="button" aria-label="Search products" onClick={() => setSearchOpen((open) => !open)}><Search size={19} /></button>
           {currentCustomer ? (

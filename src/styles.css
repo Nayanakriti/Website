@@ -178,7 +178,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .product-footnote { display: flex; justify-content: space-between; margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--line); color: #807a6d; font-size: 9px; }
 .enquiry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; padding-top: 30px; }
 .enquiry-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; padding: 40px 18px; border: 1px solid var(--line); color: var(--muted); text-align: center; border-radius: 10px; background: #ffffff; box-shadow: 0 2px 8px rgba(36, 36, 31, .06); }
-.enquiry-card svg { color: var(--gold); }
+.enquiry-card:nth-child(1) { background: #f5ecdc; color: #5a4a2f; }
+.enquiry-card:nth-child(1) h3 { color: #3a2f1a; }
+.enquiry-card:nth-child(1) svg { color: #8a6a2f; }
+.enquiry-card:nth-child(2) { background: #f2e4ec; color: #5a2f4a; }
+.enquiry-card:nth-child(2) h3 { color: #3a1f3a; }
+.enquiry-card:nth-child(2) svg { color: #8a3f6a; }
 .enquiry-card h3 { margin: 0; color: var(--ink); font: 500 19px var(--serif); }
 .enquiry-card p { margin: 0; font-size: 11px; line-height: 1.7; }
 

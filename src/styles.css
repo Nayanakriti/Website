@@ -38,7 +38,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .announcement i { width: 3px; height: 3px; border-radius: 50%; background: #d6bd82; }
 .site-header { height: 83px; display: grid; grid-template-columns: 1fr 1.2fr 1fr; align-items: center; padding: 0 5.2%; border-bottom: 1px solid var(--line); background: rgba(245, 241, 233, .97); }
 .wordmark { display: inline-flex; width: fit-content; flex-direction: column; text-decoration: none; }
-.wordmark > span { font: 600 30px/.85 var(--serif); color: #3a2a19; }
+.wordmark > span { font: 600 30px/.85 var(--serif); color: var(--ink); }
 .wordmark small { margin-top: 7px; color: var(--gold); font-size: 8px; }
 .main-nav { display: flex; justify-content: center; gap: 35px; }
 .main-nav a, .admin-link { color: #4e4b43; font-size: 12px; text-decoration: none; transition: color .2s ease; }
@@ -57,7 +57,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .hero-copy { position: relative; z-index: 1; align-self: center; padding: 22px 0 22px 1.5%; animation: rise .75s .04s both; }
 .eyebrow { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; color: var(--gold); font-size: 10px; font-weight: 700; }
 .eyebrow-line { width: 28px; height: 1px; background: var(--gold); }
-.hero-copy h1 { margin: 0; color: #28251f; font: 500 82px/.89 var(--serif); }
+.hero-copy h1 { margin: 0; color: var(--ink); font: 500 82px/.89 var(--serif); }
 .hero-copy h1 em, h2 em { color: var(--gold); font-weight: 400; }
 .hero-description { max-width: 395px; margin: 25px 0 24px; color: #625e54; font-size: 13px; line-height: 1.8; }
 .hero-actions { display: flex; align-items: center; gap: 25px; }

@@ -598,7 +598,7 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
 
         <section className="newly-section section-pad" id="newly-crafted">
           <div className="section-heading"><div><p className="eyebrow">JUST ADDED</p><h2>Newly <em>Crafted.</em></h2></div><span className="soon-note">Coming soon</span></div>
-          <div className="newly-empty"><Sparkles size={22} /><p>New designs will appear here as they are added.</p></div>
+          <div className="newly-empty"><Sparkles size={22} /><p>New designs will appear here as they are added.</p><button className="button button-dark" type="button" onClick={() => { document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }); }}>Enquire about pieces <ArrowRight size={15} /></button></div>
         </section>
 
         <section className="category-section section-pad" id="collections">

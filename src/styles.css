@@ -103,7 +103,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .category-art.has-image { background: #1d1d19; }
 .category-art.has-image::before, .category-art.has-image::after { display: none; }
 .category-art.has-image svg { display: none; }
-.category-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.category-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .category-earrings { color: #925b49; background: #e4cfc5; }
 .category-necklaces { color: #7e633b; background: #e6decb; }
 .category-sets { color: #596c5e; background: #d6dfd3; }
@@ -638,7 +638,7 @@ section[id] { scroll-margin-top: 96px; }
 .soon-art.has-image { background: #1d1d19; }
 .soon-art.has-image::before, .soon-art.has-image::after { display: none; }
 .soon-art.has-image > svg { display: none; }
-.soon-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.soon-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 
 .trust-section { padding-top: 32px; padding-bottom: 89px; }
 .trust-section .section-heading h2 em { color: var(--gold); }
@@ -674,7 +674,7 @@ section[id] { scroll-margin-top: 96px; }
 .coming-soon-art.has-image { background: #1d1d19; }
 .coming-soon-art.has-image::before, .coming-soon-art.has-image::after { display: none; }
 .coming-soon-art.has-image > svg { display: none; }
-.coming-soon-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.coming-soon-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .coming-soon-info { padding: 48px 40px; }
 .coming-soon-info h2 { margin: 0 0 12px; font: 500 40px/.98 var(--serif); }
 .coming-soon-meta { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 20px; color: var(--muted); font-size: 10px; }

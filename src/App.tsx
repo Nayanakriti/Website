@@ -617,18 +617,16 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
             ))}
           </div>
           <div className="price-band">
-            <div className="section-heading price-band-heading"><div><p className="eyebrow">TWO WAYS TO WEAR IT</p><h2>Choose your <em>register.</em></h2></div><p className="muted-copy">Signature is made for presence; affordable pieces are made for every day. Both live under the same standards.</p></div>
+            <div className="section-heading price-band-heading"><div><p className="eyebrow">TWO WAYS TO WEAR IT</p><h2>Choose your <em>register.</em></h2></div><p className="muted-copy">Two ways to wear it — choose the register that fits your moment.</p></div>
             <div className="price-grid">
               <button className="price-card premium" type="button" onClick={() => { scrollToShop(); }}>
                 <span className="price-card-top"><span className="price-kicker"><Sparkles size={13} /> PREMIUM</span><span className="price-arrow"><ArrowRight size={16} /></span></span>
-                <b>Signature</b>
-                <p>Heirloom silhouettes and statement finishes, priced for the occasions that deserve a little more.</p>
+                <b>Timeless Grandeur<br />Luxury beyond the ordinary.</b>
                 <span className="price-card-foot">Opening edit</span>
               </button>
               <button className="price-card affordable" type="button" onClick={() => { scrollToShop(); }}>
                 <span className="price-card-top"><span className="price-kicker"><Gem size={13} /> AFFORDABLE</span><span className="price-arrow"><ArrowRight size={16} /></span></span>
-                <b>Everyday elegance</b>
-                <p>Easy-to-wear staples and thoughtful accents for the moments in between — polished, practical and always made to be kept.</p>
+                <b>Everyday Elegance<br />Timeless beauty, designed to be cherished every day.</b>
                 <span className="price-card-foot">Opening edit</span>
               </button>
             </div>

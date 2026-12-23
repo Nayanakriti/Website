@@ -104,6 +104,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .category-art.has-image::before, .category-art.has-image::after { display: none; }
 .category-art.has-image svg { display: none; }
 .category-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.category-sets .category-image { object-position: bottom; }
 .category-earrings { color: #925b49; background: #e4cfc5; }
 .category-necklaces { color: #7e633b; background: #e6decb; }
 .category-sets { color: #596c5e; background: #d6dfd3; }

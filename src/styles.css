@@ -620,7 +620,7 @@ section[id] { scroll-margin-top: 96px; }
 .soon-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 .soon-card { position: relative; min-width: 0; overflow: hidden; padding: 0; border: 1px solid var(--line); background: transparent; text-align: left; cursor: pointer; transition: transform .25s ease, box-shadow .25s ease; }
 .soon-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(36, 36, 31, .12); }
-.soon-art { position: relative; height: 190px; display: grid; place-items: center; color: #6e4b27; background: linear-gradient(140deg, #e9dcc8, #d8c6ae); }
+.soon-art { position: relative; height: 280px; display: grid; place-items: center; color: #6e4b27; background: linear-gradient(140deg, #e9dcc8, #d8c6ae); }
 .soon-art::before, .soon-art::after { position: absolute; content: ''; border: 1px solid currentColor; border-radius: 50%; transform: rotate(-35deg); }
 .soon-art::before { width: 100px; height: 160px; }
 .soon-art::after { width: 62px; height: 125px; }
@@ -737,7 +737,7 @@ section[id] { scroll-margin-top: 96px; }
   .care-panel h3 { font-size: 36px; }
   .care-steps li { grid-template-columns: 28px 1fr; }
   .soon-grid { grid-template-columns: 1fr; }
-  .soon-art { height: 160px; }
+  .soon-art { height: 240px; }
   .coming-soon-dialog { grid-template-columns: 1fr; }
   .coming-soon-art { min-height: 220px; }
   .coming-soon-info { padding: 24px; }

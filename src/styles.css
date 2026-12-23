@@ -182,7 +182,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .enquiry-card:nth-child(1) { background: url('/card-images/enquire-by-email.png'); background-size: cover; background-position: center; }
 .enquiry-card:nth-child(2) { background: url('/card-images/enquire-on-instagram.png'); background-size: cover; background-position: center; }
 .enquiry-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; padding: 40px 18px; border: 1px solid var(--line); color: #fff; text-align: center; border-radius: 10px; box-shadow: 0 4px 14px rgba(28, 26, 23, .08); transition: transform .25s ease, box-shadow .25s ease; position: relative; overflow: hidden; }
-.enquiry-card::before { content: ''; position: absolute; inset: 0; background: rgba(28, 26, 23, .45); z-index: 0; }
+.enquiry-card::before { content: ''; position: absolute; inset: 0; background: rgba(28, 26, 23, .6); z-index: 0; }
 .enquiry-card > * { position: relative; z-index: 1; }
 .enquiry-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(36, 36, 31, .12); }
 .enquiry-card h3 { margin: 0; color: var(--ink); font: 500 19px var(--serif); }
@@ -651,7 +651,7 @@ section[id] { scroll-margin-top: 96px; }
 .trust-card:nth-child(3) { background: url('/card-images/secure-checkout.png'); background-size: cover; background-position: center; }
 .trust-card:nth-child(4) { background: url('/card-images/customer-support.png'); background-size: cover; background-position: center; }
 .trust-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 30px 18px; border: 1px solid var(--line); color: #fff; text-align: center; border-radius: 10px; box-shadow: 0 4px 14px rgba(28, 26, 23, .08); transition: transform .25s ease, box-shadow .25s ease; position: relative; overflow: hidden; }
-.trust-card::before { content: ''; position: absolute; inset: 0; background: rgba(28, 26, 23, .45); z-index: 0; }
+.trust-card::before { content: ''; position: absolute; inset: 0; background: rgba(28, 26, 23, .6); z-index: 0; }
 .trust-card > * { position: relative; z-index: 1; }
 .trust-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(36, 36, 31, .12); }
 .trust-card svg { color: var(--gold); }

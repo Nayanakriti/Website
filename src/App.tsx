@@ -597,12 +597,8 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
         <div className="ticker" aria-hidden="true"><div className="ticker-track">{Array.from({ length: 2 }).map((_, copy) => (<div className="ticker-group" key={copy}>{['Premium pieces', 'Affordable everyday pieces', 'Newly Crafted', 'Crafted for Her', 'Crafted for Him', 'Crafted in pairs', 'Bridal Crafts', 'Care & Craft'].map((item) => <span key={`${copy}-${item}`}>{item}<i /></span>)}<span className="ticker-set-gap" aria-hidden="true" /></div>))}</div></div>
 
         <section className="newly-section section-pad" id="newly-crafted">
-          <div className="section-heading"><div><p className="eyebrow">JUST ADDED</p><h2>Newly <em>Crafted.</em></h2></div><span className="soon-note">Opening soon — enquire about the latest pieces</span></div>
-          <div className="product-grid enquiry-grid">
-            <div className="enquiry-card"><Mail size={28} /><h3>Enquire by email</h3><p>Write to us about any piece you would like to reserve or learn more about.</p><a href="mailto:infokriti011@gmail.com?subject=Enquiry · Nayanakriti" className="button button-dark">Email Nayanakriti <ArrowRight size={15} /></a></div>
-            <div className="enquiry-card"><Instagram size={28} /><h3>Enquire on Instagram</h3><p>Send us a message with the piece or collection you are interested in.</p><a href="https://www.instagram.com/nayanakriti_jewels" target="_blank" rel="noreferrer" className="button button-dark">@nayanakriti_jewels <ArrowRight size={15} /></a></div>
-          </div>
-          <div className="newly-footnote"><span>New designs will appear here as they are added.</span></div>
+          <div className="section-heading"><div><p className="eyebrow">JUST ADDED</p><h2>Newly <em>Crafted.</em></h2></div><span className="soon-note">Coming soon</span></div>
+          <div className="newly-empty"><Sparkles size={22} /><p>New designs will appear here as they are added.</p></div>
         </section>
 
         <section className="category-section section-pad" id="collections">

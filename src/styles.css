@@ -202,7 +202,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .reel-card::before, .reel-card::after { display: none !important; }
 .reel-card::before { top: 17%; left: 17%; width: 66%; height: 48%; }
 .reel-card::after { top: 27%; left: 27%; width: 46%; height: 27%; transform: rotate(-35deg); }
-.video-modal { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: rgba(0,0,0,.85); }
+.video-modal { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: #000; }
+.video-modal-close { position: absolute; top: 16px; right: 16px; z-index: 1001; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255,255,255,.2); color: #fff; cursor: pointer; }
 .reel-video { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); object-fit: contain; z-index: 0; border-radius: 8px; background: transparent; }
 .reel-one { color: #775c36; background: #d9c4a4; }
 .reel-three { color: #607466; background: #cbd6c9; }

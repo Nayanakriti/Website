@@ -692,7 +692,7 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
       {customerDialogOpen && <CustomerDialog onLogin={(email, name, password) => { customerLogin(email, name, password); setCustomerDialogOpen(false); }} onSignup={(email, name, password) => { customerSignup(email, name, password); setCustomerDialogOpen(false); }} onRecover={customerRecover} onClose={() => setCustomerDialogOpen(false)} />}
       {accountDialogOpen && currentCustomer && <CustomerAccountDialog customer={currentCustomer} profile={shopifyProfile} onClose={() => setAccountDialogOpen(false)} onLogout={() => { customerLogout(); setAccountDialogOpen(false); }} />}
       {comingSoon && <ComingSoonDialog collection={comingSoon} onClose={() => setComingSoon(null)} onJoin={(email) => joinWaitlist(email, comingSoon.name)} onShop={() => { setComingSoon(null); scrollToShop(); }} />}
-      {fullscreenVideo && <div className="video-modal" onClick={() => setFullscreenVideo(null)}><video className="video-modal-player" src={fullscreenVideo} controls autoPlay /></div>}
+      {fullscreenVideo && <div className="video-modal"><button className="video-modal-close" type="button" onClick={() => setFullscreenVideo(null)}><X size={24} /></button><video className="video-modal-player" src={fullscreenVideo} controls autoPlay /></div>}
     </div>
   );
 }

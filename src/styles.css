@@ -204,10 +204,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .reel-card::after { top: 27%; left: 27%; width: 46%; height: 27%; transform: rotate(-35deg); }
 .video-modal { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: rgba(0,0,0,.85); }
 .video-modal-player { max-width: 90vw; max-height: 90vh; }
-.reel-two { color: #895c51; background: #d9c2ba; transform: translateY(-17px); }
+.reel-one { color: #775c36; background: #d9c4a4; }
 .reel-three { color: #607466; background: #cbd6c9; }
 .reel-icon { position: relative; z-index: 1; align-self: flex-end; width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .8); border-radius: 50%; background: rgba(255, 255, 255, .23); }
-.reel-caption { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 5px; padding: 9px; color: #fffdf8; background: rgba(37, 39, 32, .62); }
+.reel-caption { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 5px; padding: 9px; color: #fffdf8; background: rgba(37, 39, 32, .62); }
 .reel-caption span { font-size: 8px; }
 .reel-caption b { font: 600 18px/1 var(--serif); }
 .editorial-watermark { position: absolute; right: -8px; bottom: -111px; color: rgba(255, 255, 255, .035); font: 500 390px/.8 var(--serif); pointer-events: none; }

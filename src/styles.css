@@ -199,10 +199,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .reel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 12px; }
 .reel-card { position: relative; aspect-ratio: .72; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 14px; background: var(--paper-light); transition: transform .25s ease, box-shadow .25s ease; }
 .reel-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(36, 36, 31, .12); }
-.reel-card::before, .reel-card::after { position: absolute; content: ''; border: 1px solid rgba(255, 255, 255, .5); border-radius: 50%; transform: rotate(36deg); }
+.reel-card::before, .reel-card::after { display: none !important; }
 .reel-card::before { top: 17%; left: 17%; width: 66%; height: 48%; }
 .reel-card::after { top: 27%; left: 27%; width: 46%; height: 27%; transform: rotate(-35deg); }
-.reel-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.video-modal { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: rgba(0,0,0,.85); }
+.video-modal-player { max-width: 90vw; max-height: 90vh; }
 .reel-two { color: #895c51; background: #d9c2ba; transform: translateY(-17px); }
 .reel-three { color: #607466; background: #cbd6c9; }
 .reel-icon { position: relative; z-index: 1; align-self: flex-end; width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .8); border-radius: 50%; background: rgba(255, 255, 255, .23); }

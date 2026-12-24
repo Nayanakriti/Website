@@ -13,7 +13,6 @@ import {
   Mail,
   Minus,
   Package,
-  Play,
   Plus,
   Search,
   Settings,
@@ -550,6 +549,7 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
   const [comingSoon, setComingSoon] = useState<ComingSoonCollection | null>(null);
   const [customerDialogOpen, setCustomerDialogOpen] = useState(false);
   const [accountDialogOpen, setAccountDialogOpen] = useState(false);
+  const [fullscreenVideo, setFullscreenVideo] = useState<string | null>(null);
   const live = shopifyStatus === 'ready';
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const scrollToShop = () => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
@@ -655,7 +655,7 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
           </div>
         </section>
 
-        <section className="editorial-section"><div className="editorial-intro"><span className="section-number">05</span><p className="eyebrow">THE STORY, IN MOTION</p><h2>Made For The<br /><em>Moments Between.</em></h2><p>From the first getting-ready song to the last goodbye, these are the details that make a day yours.</p><a className="button button-light" href="#shop">Shop the story <ArrowRight size={16} /></a></div><div className="reel-grid">{[{ title: 'The finishing touch', type: 'A short film is on its way', art: 'reel-one', video: '/reels/the-finishing-touch.mp4' }, { title: 'In the details', type: 'A close-up is on its way', art: 'reel-two', video: '/reels/in-the-details.mp4' }, { title: 'A little movement', type: 'A reel is on its way', art: 'reel-three', video: '/reels/a-little-movement.mp4' }].map((item) => <div className={`reel-card ${item.art}`} key={item.title}>{item.video ? <video className="reel-video" src={item.video} autoPlay muted loop playsInline /> : null}<div className="reel-icon"><Play size={16} fill="currentColor" /></div><div className="reel-caption"><span>{item.type}</span><b>{item.title}</b></div></div>)}</div><span className="editorial-watermark">N</span></section>
+        <section className="editorial-section"><div className="editorial-intro"><span className="section-number">05</span><p className="eyebrow">THE STORY, IN MOTION</p><h2>Made For The<br /><em>Moments Between.</em></h2><p>From the first getting-ready song to the last goodbye, these are the details that make a day yours.</p><a className="button button-light" href="#shop">Shop the story <ArrowRight size={16} /></a></div><div className="reel-grid">{[{ title: 'The finishing touch', type: 'A short film is on its way', art: 'reel-one', video: '/reels/the-finishing-touch.mp4' }, { title: 'In the details', type: 'A close-up is on its way', art: 'reel-two', video: '/reels/in-the-details.mp4' }, { title: 'A little movement', type: 'A reel is on its way', art: 'reel-three', video: '/reels/a-little-movement.mp4' }].map((item) => <div className={`reel-card ${item.art}`} key={item.title} onClick={() => setFullscreenVideo(item.video)}>{item.video ? <video className="reel-video" src={item.video} muted loop playsInline disablePictureInPicture onMouseEnter={(e) => e.currentTarget.play()} onMouseLeave={(e) => { e.currentTarget.pause(); e.currentTarget.currentTime = 0; }} /> : null}<div className="reel-caption"><span>{item.type}</span><b>{item.title}</b></div></div>)}</div><span className="editorial-watermark">N</span></section>
 
         <section className="soon-section section-pad" id="coming-soon">
           <div className="section-heading"><div><span className="section-number">06</span><p className="eyebrow">NOW AND NEXT</p><h2>The First <em>Edit.</em></h2></div><span className="soon-note">All four edits are on their way; join the list for first access <ArrowRight size={14} /></span></div>
@@ -692,6 +692,7 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
       {customerDialogOpen && <CustomerDialog onLogin={(email, name, password) => { customerLogin(email, name, password); setCustomerDialogOpen(false); }} onSignup={(email, name, password) => { customerSignup(email, name, password); setCustomerDialogOpen(false); }} onRecover={customerRecover} onClose={() => setCustomerDialogOpen(false)} />}
       {accountDialogOpen && currentCustomer && <CustomerAccountDialog customer={currentCustomer} profile={shopifyProfile} onClose={() => setAccountDialogOpen(false)} onLogout={() => { customerLogout(); setAccountDialogOpen(false); }} />}
       {comingSoon && <ComingSoonDialog collection={comingSoon} onClose={() => setComingSoon(null)} onJoin={(email) => joinWaitlist(email, comingSoon.name)} onShop={() => { setComingSoon(null); scrollToShop(); }} />}
+      {fullscreenVideo && <div className="video-modal" onClick={() => setFullscreenVideo(null)}><video className="video-modal-player" src={fullscreenVideo} controls autoPlay /></div>}
     </div>
   );
 }

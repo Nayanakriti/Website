@@ -190,7 +190,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .enquiry-card h3 { margin: 0; color: #fff; font: 500 19px var(--serif); }
 .enquiry-card p { margin: 0; font-size: 11px; line-height: 1.7; color: #fff; }
 
-.editorial-section { position: relative; min-height: 460px; display: grid; grid-template-columns: .8fr 1.2fr; align-items: center; gap: 6%; overflow: hidden; padding-top: 32px; padding-right: 8.3%; padding-bottom: 76px; padding-left: 8.3%; color: #f7f2e9; background: #3c5046; }
+.editorial-section { position: relative; min-height: 460px; display: grid; grid-template-columns: .8fr 1.2fr; align-items: center; gap: 6%; overflow: hidden; padding-top: 32px; padding-right: 8.3%; padding-bottom: 76px; padding-left: 8.3%; color: #f7f2e9; background: #2a3d34; }
 .editorial-intro { position: relative; z-index: 1; max-width: 340px; }
 .editorial-intro .eyebrow { color: #ddc38b; }
 .editorial-intro h2 { font-size: 55px; }
@@ -646,7 +646,7 @@ section[id] { scroll-margin-top: 96px; }
 .soon-art.has-image > svg { display: none; }
 .soon-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-.trust-section { padding-top: 32px; padding-bottom: 89px; }
+.trust-section { padding-top: 32px; padding-bottom: 89px; background: var(--paper-light); }
 .trust-section .section-heading h2 em { color: var(--gold); }
 .trust-heading p { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
 .trust-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; padding-top: 40px; }

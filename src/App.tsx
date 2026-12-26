@@ -602,8 +602,10 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
           <div className="newly-empty"><Sparkles size={22} /><p>New designs will appear here as they are added.</p><button className="button button-dark" type="button" onClick={() => { document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }); }}>Enquire about pieces <ArrowRight size={15} /></button></div>
         </section>
 
+        <section className="editorial-section"><div className="editorial-intro"><span className="section-number">02</span><p className="eyebrow">THE STORY, IN MOTION</p><h2>Made For The<br /><em>Moments Between.</em></h2><p>From the first getting-ready song to the last goodbye, these are the details that make a day yours.</p><a className="button button-light" href="#shop">Shop the story <ArrowRight size={16} /></a></div><div className="reel-grid">{[{ title: 'The finishing touch', type: 'A short film is on its way', art: 'reel-one', video: '/reels/the-finishing-touch.mp4' }, { title: 'In the details', type: 'A close-up is on its way', art: 'reel-two', video: '/reels/in-the-details.mp4' }, { title: 'A little movement', type: 'A reel is on its way', art: 'reel-three', video: '/reels/a-little-movement.mp4' }].map((item) => <div className={`reel-card ${item.art}`} key={item.title} onClick={() => setFullscreenVideo(item.video)}>{item.video ? <video className="reel-video" src={item.video} muted loop playsInline autoPlay preload="auto" disablePictureInPicture onMouseEnter={(e) => { e.currentTarget.currentTime = 0; e.currentTarget.play(); }} onClick={(e) => { e.stopPropagation(); setFullscreenVideo(item.video); }} /> : null}<div className="reel-caption"><b>{item.title}</b></div></div>)}</div><span className="editorial-watermark">N</span></section>
+
         <section className="category-section section-pad" id="collections">
-          <div className="section-heading"><div><span className="section-number">02</span><p className="eyebrow">A PLACE FOR EVERY MOOD</p><h2>Find Your <em>Feeling.</em></h2></div><a className="text-link" href="#shop">All collections <ArrowRight size={15} /></a></div>
+          <div className="section-heading"><div><span className="section-number">03</span><p className="eyebrow">A PLACE FOR EVERY MOOD</p><h2>Find Your <em>Feeling.</em></h2></div><a className="text-link" href="#shop">All collections <ArrowRight size={15} /></a></div>
           <div className="category-grid">
             {[
               { name: 'Earrings', note: 'Little statements', art: 'category-earrings', category: 'Earrings', image: '/collections/earrings.jpg' },
@@ -638,7 +640,7 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
 
 
         <section className="product-section section-pad" id="shop">
-          <div className="section-heading product-heading"><div><span className="section-number">03</span><p className="eyebrow">THE FIRST EDITION</p><h2>New, With <em>Meaning.</em></h2></div><p className="muted-copy">Opening soon. Enquire about any piece by email or Instagram.</p></div>
+          <div className="section-heading product-heading"><div><span className="section-number">04</span><p className="eyebrow">THE FIRST EDITION</p><h2>New, With <em>Meaning.</em></h2></div><p className="muted-copy">Opening soon. Enquire about any piece by email or Instagram.</p></div>
           <div className="product-grid enquiry-grid">
             <div className="enquiry-card"><Mail size={28} /><h3>Enquire By Email</h3><p>Write to us about any piece you would like to reserve or learn more about.</p><a href="mailto:infokriti011@gmail.com?subject=Enquiry · Nayanakriti" className="button button-dark">Email Nayanakriti <ArrowRight size={15} /></a></div>
             <div className="enquiry-card"><Instagram size={28} /><h3>Enquire On Instagram</h3><p>Send us a message with the piece or collection you are interested in.</p><a href="https://www.instagram.com/nayanakriti_jewels" target="_blank" rel="noreferrer" className="button button-dark">@nayanakriti_jewels <ArrowRight size={15} /></a></div>
@@ -646,7 +648,7 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
         </section>
 
         <section className="trust-section section-pad" id="why-nayanakriti">
-          <div className="section-heading trust-heading"><div><span className="section-number">04</span><p className="eyebrow">WHY NAYANAKRITI</p><h2>Buy With <em>Confidence.</em></h2></div><p className="muted-copy">Every piece is checked by hand before it leaves the studio. We stand behind the quality, the materials and the finish.</p></div>
+          <div className="section-heading trust-heading"><div><span className="section-number">05</span><p className="eyebrow">WHY NAYANAKRITI</p><h2>Buy With <em>Confidence.</em></h2></div><p className="muted-copy">Every piece is checked by hand before it leaves the studio. We stand behind the quality, the materials and the finish.</p></div>
           <div className="trust-grid">
             <div className="trust-card"><ShieldCheck size={24} /><h3>Hand-finished quality</h3><p>Each piece is inspected and finished by hand before it reaches you.</p></div>
             <div className="trust-card"><Gem size={24} /><h3>Authentic materials</h3><p>Quality imitation jewellery crafted to last, with attention to every detail.</p></div>
@@ -654,8 +656,6 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
             <div className="trust-card"><Mail size={24} /><h3>Customer support</h3><p>Enquire by email or Instagram about any piece before you reserve it.</p></div>
           </div>
         </section>
-
-        <section className="editorial-section"><div className="editorial-intro"><span className="section-number">05</span><p className="eyebrow">THE STORY, IN MOTION</p><h2>Made For The<br /><em>Moments Between.</em></h2><p>From the first getting-ready song to the last goodbye, these are the details that make a day yours.</p><a className="button button-light" href="#shop">Shop the story <ArrowRight size={16} /></a></div><div className="reel-grid">{[{ title: 'The finishing touch', type: 'A short film is on its way', art: 'reel-one', video: '/reels/the-finishing-touch.mp4' }, { title: 'In the details', type: 'A close-up is on its way', art: 'reel-two', video: '/reels/in-the-details.mp4' }, { title: 'A little movement', type: 'A reel is on its way', art: 'reel-three', video: '/reels/a-little-movement.mp4' }].map((item) => <div className={`reel-card ${item.art}`} key={item.title} onClick={() => setFullscreenVideo(item.video)}>{item.video ? <video className="reel-video" src={item.video} muted loop playsInline autoPlay preload="auto" disablePictureInPicture onMouseEnter={(e) => { e.currentTarget.currentTime = 0; e.currentTarget.play(); }} onClick={(e) => { e.stopPropagation(); setFullscreenVideo(item.video); }} /> : null}<div className="reel-caption"><b>{item.title}</b></div></div>)}</div><span className="editorial-watermark">N</span></section>
 
         <section className="soon-section section-pad" id="coming-soon">
           <div className="section-heading"><div><span className="section-number">06</span><p className="eyebrow">NOW AND NEXT</p><h2>The First <em>Edit.</em></h2></div><span className="soon-note">All four edits are on their way; join the list for first access <ArrowRight size={14} /></span></div>

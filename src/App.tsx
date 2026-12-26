@@ -668,6 +668,10 @@ function Storefront({ products, newlyCrafted, openProduct, cart, wishlist, shopi
               <p className="product-description">{product.description}</p>
             </button>)}
           </div>
+          <div className="enquiry-grid">
+            <div className="enquiry-card"><Mail size={28} /><h3>Enquire By Email</h3><p>Write to us about any piece you would like to reserve or learn more about.</p><a href="mailto:infokriti011@gmail.com?subject=Enquiry · Nayanakriti" className="button button-dark">Email Nayanakriti <ArrowRight size={15} /></a></div>
+            <div className="enquiry-card"><Instagram size={28} /><h3>Enquire On Instagram</h3><p>Send us a message with the piece or collection you are interested in.</p><a href="https://www.instagram.com/nayanakriti_jewels" target="_blank" rel="noreferrer" className="button button-dark">@nayanakriti_jewels <ArrowRight size={15} /></a></div>
+          </div>
         </section>
 
         <section className="trust-section section-pad" id="why-nayanakriti">

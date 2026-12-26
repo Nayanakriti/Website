@@ -536,7 +536,7 @@ type SharedProps = {
   customerRecover: (email: string) => Promise<void>;
 };
 
-function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, currentCustomer, customerLogin, customerSignup, customerLogout, customerRecover, announce }: SharedProps & {
+function Storefront({ products, openProduct, cart, wishlist, shopifyStatus, shopifyProfile, openCart, currentCustomer, customerLogin, customerSignup, customerLogout, customerRecover, announce }: SharedProps & {
   shopifyStatus: 'preview' | 'loading' | 'ready' | 'error';
   shopifyError: string;
   shopifyProfile: ShopifyCustomerProfile | null;
@@ -546,6 +546,7 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [wishlistOnly, setWishlistOnly] = useState(false);
+  const [filter, setFilter] = useState<{ kind: 'category' | 'tier'; value: string } | null>(null);
   const [comingSoon, setComingSoon] = useState<ComingSoonCollection | null>(null);
   const [customerDialogOpen, setCustomerDialogOpen] = useState(false);
   const [accountDialogOpen, setAccountDialogOpen] = useState(false);
@@ -553,6 +554,11 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
   const live = shopifyStatus === 'ready';
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const scrollToShop = () => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
+  const visibleProducts = filter
+    ? products.filter((product) => filter.kind === 'category' ? product.category === filter.value : tierOf(product) === filter.value)
+    : products.filter((product) => product.published);
+  const selectCategory = (value: string) => { setFilter({ kind: 'category', value }); scrollToShop(); };
+  const selectTier = (value: 'premium' | 'affordable') => { setFilter({ kind: 'tier', value }); scrollToShop(); };
   const joinWaitlist = (email: string, collectionName: string) => {
     try {
       const key = 'nayanakriti.waitlist.v1';
@@ -613,7 +619,7 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
               { name: 'Sets', note: 'A story in full', art: 'category-sets', category: 'Sets', image: '/collections/sets.jpg' },
               { name: 'Bangles', note: 'Made to move', art: 'category-bangles', category: 'Bangles', image: '/collections/bangles.jpg' },
             ].map((item, index) => (
-              <button className="category-tile" type="button" key={item.name} onClick={() => { document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }); }}>
+              <button className="category-tile" type="button" key={item.name} onClick={() => selectCategory(item.category)}>
                 <span className={`category-art ${item.art} ${item.image ? 'has-image' : ''}`}>{item.image ? <img className="category-image" src={item.image} alt={item.name} loading="lazy" /> : <><span className="category-number">0{index + 1}</span><Gem size={25} strokeWidth={1.2} /><i /></>}</span><span className="category-label"><b>{item.name}</b><small>{item.note}</small><ArrowRight size={14} /></span>
               </button>
             ))}
@@ -621,12 +627,12 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
           <div className="price-band">
             <div className="section-heading price-band-heading"><div><p className="eyebrow">TWO WAYS TO WEAR IT</p><h2>Choose Your <em>Register.</em></h2></div><p className="muted-copy">Two ways to wear it — choose the register that fits your moment.</p></div>
             <div className="price-grid">
-              <button className="price-card premium" type="button" onClick={() => { scrollToShop(); }}>
+              <button className="price-card premium" type="button" onClick={() => selectTier('premium')}>
                 <span className="price-card-top"><span className="price-kicker"><Sparkles size={13} /> PREMIUM</span><span className="price-arrow"><ArrowRight size={16} /></span></span>
                 <b>Timeless Grandeur</b><span className="price-card-sub">Luxury beyond the ordinary.</span>
                 <span className="price-card-foot">Opening edit</span>
               </button>
-              <button className="price-card affordable" type="button" onClick={() => { scrollToShop(); }}>
+              <button className="price-card affordable" type="button" onClick={() => selectTier('affordable')}>
                 <span className="price-card-top"><span className="price-kicker"><Gem size={13} /> AFFORDABLE</span><span className="price-arrow"><ArrowRight size={16} /></span></span>
                 <b>Everyday Elegance</b><span className="price-card-sub">Timeless beauty, designed to be cherished every day.</span>
                 <span className="price-card-foot">Opening edit</span>
@@ -640,10 +646,22 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
 
 
         <section className="product-section section-pad" id="shop">
-          <div className="section-heading product-heading"><div><span className="section-number">04</span><p className="eyebrow">THE FIRST EDITION</p><h2>New, With <em>Meaning.</em></h2></div><p className="muted-copy">Opening soon. Enquire about any piece by email or Instagram.</p></div>
-          <div className="product-grid enquiry-grid">
-            <div className="enquiry-card"><Mail size={28} /><h3>Enquire By Email</h3><p>Write to us about any piece you would like to reserve or learn more about.</p><a href="mailto:infokriti011@gmail.com?subject=Enquiry · Nayanakriti" className="button button-dark">Email Nayanakriti <ArrowRight size={15} /></a></div>
-            <div className="enquiry-card"><Instagram size={28} /><h3>Enquire On Instagram</h3><p>Send us a message with the piece or collection you are interested in.</p><a href="https://www.instagram.com/nayanakriti_jewels" target="_blank" rel="noreferrer" className="button button-dark">@nayanakriti_jewels <ArrowRight size={15} /></a></div>
+          <div className="section-heading product-heading"><div><span className="section-number">04</span><p className="eyebrow">THE FIRST EDITION</p><h2>New, With <em>Meaning.</em></h2></div><p className="muted-copy">Our opening collection. Explore each piece, see the details and add it to your bag.</p></div>
+          {filter && <div className="filter-bar"><span>Showing {filter.kind === 'category' ? `${filter.value} collection` : filter.value === 'premium' ? 'Timeless Grandeur (premium)' : 'Everyday Elegance (affordable)'}</span><button className="filter-clear" type="button" onClick={() => setFilter(null)}>Clear filter <X size={13} /></button></div>}
+          <div className="product-grid">
+            {visibleProducts.filter((product) => product.published).map((product) => <button className="product-card" type="button" key={product.id} onClick={() => openProduct(product)}>
+              <span className="product-media">
+                <MediaPlaceholder product={product} />
+                {product.compareAt > product.price && <span className="sale-tag">Sale</span>}
+                {product.inventory === 0 && <span className="sold-out-tag">Sold out</span>}
+                <span className="quick-add"><span>View details</span><ArrowRight size={14} /></span>
+              </span>
+              <div className="product-meta">
+                <div><span className="product-category">{product.category}</span><button className="product-name" type="button" onClick={() => openProduct(product)}>{product.name}</button></div>
+                <div className="price-stack"><b>{formatPrice(product.price, product.currencyCode)}</b>{product.compareAt > product.price && <del>{formatPrice(product.compareAt, product.currencyCode)}</del>}</div>
+              </div>
+              <p className="product-description">{product.description}</p>
+            </button>)}
           </div>
         </section>
 

@@ -536,7 +536,7 @@ type SharedProps = {
   customerRecover: (email: string) => Promise<void>;
 };
 
-function Storefront({ products, openProduct, cart, wishlist, shopifyStatus, shopifyProfile, openCart, currentCustomer, customerLogin, customerSignup, customerLogout, customerRecover, announce }: SharedProps & {
+function Storefront({ products, newlyCrafted, openProduct, cart, wishlist, shopifyStatus, shopifyProfile, openCart, currentCustomer, customerLogin, customerSignup, customerLogout, customerRecover, announce }: SharedProps & {
   shopifyStatus: 'preview' | 'loading' | 'ready' | 'error';
   shopifyError: string;
   shopifyProfile: ShopifyCustomerProfile | null;
@@ -605,7 +605,12 @@ function Storefront({ products, openProduct, cart, wishlist, shopifyStatus, shop
 
         <section className="newly-section section-pad" id="newly-crafted">
           <div className="section-heading"><div><span className="section-number">01</span><p className="eyebrow">JUST ADDED</p><h2>Newly <em>Crafted.</em></h2></div><span className="soon-note">Coming soon</span></div>
-          <div className="newly-empty"><Sparkles size={22} /><p>New designs will appear here as they are added.</p><button className="button button-dark" type="button" onClick={() => { document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }); }}>Enquire about pieces <ArrowRight size={15} /></button></div>
+          {newlyCrafted.length > 0 ? <div className="newly-grid">
+            {newlyCrafted.map((product) => <button className="newly-card" type="button" key={product.id} onClick={() => openProduct(product)}>
+              <span className="newly-media"><MediaPlaceholder product={product} /><span className="newly-tag">New</span></span>
+              <span className="newly-caption"><b>{product.name}</b><small>{product.category} · {formatPrice(product.price, product.currencyCode)}</small></span>
+            </button>)}
+          </div> : <div className="newly-empty"><Sparkles size={22} /><p>New designs will appear here as they are added.</p><button className="button button-dark" type="button" onClick={() => { document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }); }}>Enquire about pieces <ArrowRight size={15} /></button></div>}
         </section>
 
         <section className="editorial-section"><div className="editorial-intro"><span className="section-number">02</span><p className="eyebrow">THE STORY, IN MOTION</p><h2>Made For The<br /><em>Moments Between.</em></h2><p>From the first getting-ready song to the last goodbye, these are the details that make a day yours.</p><a className="button button-light" href="#shop">Shop the story <ArrowRight size={16} /></a></div><div className="reel-grid">{[{ title: 'The finishing touch', type: 'A short film is on its way', art: 'reel-one', video: '/reels/the-finishing-touch.mp4' }, { title: 'In the details', type: 'A close-up is on its way', art: 'reel-two', video: '/reels/in-the-details.mp4' }, { title: 'A little movement', type: 'A reel is on its way', art: 'reel-three', video: '/reels/a-little-movement.mp4' }].map((item) => <div className={`reel-card ${item.art}`} key={item.title} onClick={() => setFullscreenVideo(item.video)}>{item.video ? <video className="reel-video" src={item.video} muted loop playsInline autoPlay preload="auto" disablePictureInPicture onMouseEnter={(e) => { e.currentTarget.currentTime = 0; e.currentTarget.play(); }} onClick={(e) => { e.stopPropagation(); setFullscreenVideo(item.video); }} /> : null}<div className="reel-caption"><b>{item.title}</b></div></div>)}</div><span className="editorial-watermark">N</span></section>

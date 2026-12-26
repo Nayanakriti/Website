@@ -789,8 +789,14 @@ section[id] { scroll-margin-top: 96px; }
 .newly-section { color: #f4efe4; background: #202b25; padding-top: 32px; }
 .newly-section .section-heading h2 em { color: #d8bd85; }
 .newly-section .soon-note { color: #b9beb3; }
-.newly-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 18px; }
-.newly-section .product-card { animation-duration: .45s; }
+.newly-card { min-width: 0; display: flex; flex-direction: column; gap: 10px; text-align: left; border: 0; background: transparent; padding: 0; cursor: pointer; }
+.newly-media { position: relative; aspect-ratio: .82; overflow: hidden; background: #2a3d34; }
+.newly-media .media-image, .newly-media .media-video, .newly-media .jewel-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.newly-tag { position: absolute; z-index: 2; top: 10px; left: 10px; padding: 6px 8px; color: #fff; background: #d8bd85; font-size: 8px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.newly-caption { display: flex; flex-direction: column; gap: 3px; }
+.newly-caption b { font: 600 16px/1.15 var(--serif); color: #f4efe4; }
+.newly-caption small { color: #aeb3a7; font-size: 10px; }
+.newly-card:hover .newly-caption b { color: #d8bd85; }
 .newly-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 34px 0; color: var(--muted); text-align: center; }
 .newly-empty svg { color: var(--gold); }
 .newly-empty p { margin: 0; font-size: 12px; }

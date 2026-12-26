@@ -605,10 +605,17 @@ function Storefront({ products, newlyCrafted, openProduct, cart, wishlist, shopi
 
         <section className="newly-section section-pad" id="newly-crafted">
           <div className="section-heading"><div><span className="section-number">01</span><p className="eyebrow">JUST ADDED</p><h2>Newly <em>Crafted.</em></h2></div><span className="soon-note">Coming soon</span></div>
-          {newlyCrafted.length > 0 ? <div className="newly-grid">
-            {newlyCrafted.map((product) => <button className="newly-card" type="button" key={product.id} onClick={() => openProduct(product)}>
-              <span className="newly-media"><MediaPlaceholder product={product} /><span className="newly-tag">New</span></span>
-              <span className="newly-caption"><b>{product.name}</b><small>{product.category} · {formatPrice(product.price, product.currencyCode)}</small><em>{product.description}</em></span>
+          {newlyCrafted.length > 0 ? <div className="product-grid newly-grid">
+            {newlyCrafted.map((product) => <button className="product-card" type="button" key={product.id} onClick={() => openProduct(product)}>
+              <span className="product-media">
+                <MediaPlaceholder product={product} />
+                <span className="newly-tag">New</span>
+              </span>
+              <div className="product-meta">
+                <div><span className="product-category">{product.category}</span><button className="product-name" type="button" onClick={() => openProduct(product)}>{product.name}</button></div>
+                <div className="price-stack"><b>{formatPrice(product.price, product.currencyCode)}</b></div>
+              </div>
+              <p className="product-description">{product.description}</p>
             </button>)}
           </div> : <div className="newly-empty"><Sparkles size={22} /><p>New designs will appear here as they are added.</p><button className="button button-dark" type="button" onClick={() => { document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }); }}>Enquire about pieces <ArrowRight size={15} /></button></div>}
         </section>

@@ -608,7 +608,7 @@ function Storefront({ products, newlyCrafted, openProduct, cart, wishlist, shopi
           {newlyCrafted.length > 0 ? <div className="newly-grid">
             {newlyCrafted.map((product) => <button className="newly-card" type="button" key={product.id} onClick={() => openProduct(product)}>
               <span className="newly-media"><MediaPlaceholder product={product} /><span className="newly-tag">New</span></span>
-              <span className="newly-caption"><b>{product.name}</b><small>{product.category} · {formatPrice(product.price, product.currencyCode)}</small></span>
+              <span className="newly-caption"><b>{product.name}</b><small>{product.category} · {formatPrice(product.price, product.currencyCode)}</small><em>{product.description}</em></span>
             </button>)}
           </div> : <div className="newly-empty"><Sparkles size={22} /><p>New designs will appear here as they are added.</p><button className="button button-dark" type="button" onClick={() => { document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }); }}>Enquire about pieces <ArrowRight size={15} /></button></div>}
         </section>

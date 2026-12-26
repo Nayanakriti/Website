@@ -795,6 +795,7 @@ section[id] { scroll-margin-top: 96px; }
 .newly-media .media-image, .newly-media .media-video, .newly-media .jewel-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .newly-tag { position: absolute; z-index: 2; top: 10px; left: 10px; padding: 6px 8px; color: #fff; background: #d8bd85; font-size: 8px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .newly-caption { display: flex; flex-direction: column; gap: 3px; min-height: 44px; }
+.newly-caption em { margin: 0; color: #aeb3a7; font-size: 10px; font-style: normal; line-height: 1.5; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .newly-caption b { font: 600 16px/1.15 var(--serif); color: #f4efe4; }
 .newly-caption small { color: #aeb3a7; font-size: 10px; }
 .newly-card:hover .newly-caption b { color: #d8bd85; }

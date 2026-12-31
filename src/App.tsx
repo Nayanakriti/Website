@@ -1035,11 +1035,11 @@ function PolicyPage({ path, live }: { path: string; live: boolean }) {
         : 'This is a product and brand preview, not an active retail store.',
       sections: live ? [
         ['Orders and payment', 'An order is confirmed once payment is accepted. Prices are shown in INR and may change before an order is placed.'],
-        ['Cancellations and refunds', 'To cancel or request a refund, contact the studio promptly at the email below. Refunds are returned to the original payment method where possible.'],
+        ['Cancellations and refunds', 'We do not offer refunds or accept returns. All sales are final once the order is confirmed and payment is received.'],
         ['Contact', `Questions about an order or these terms: ${contact}.`],
       ] : [
         ['Preview catalogue', 'Product names, prices, inventory, media placeholders, and checkout interactions are sample data and may change.'],
-        ['No purchase agreement', 'No real order, payment, cancellation, or purchase obligation is created by this preview.'],
+        ['No purchase agreement', 'No real order, payment, cancellation, or purchase obligation is created by this preview. No refunds or returns apply.'],
         ['Launch update required', 'Approved sale, delivery, cancellation, refund, warranty, and intellectual-property terms must be added before taking orders.'],
       ],
     },
@@ -1050,11 +1050,11 @@ function PolicyPage({ path, live }: { path: string; live: boolean }) {
         : 'Shipping and return information will be published before the store accepts real orders.',
       sections: live ? [
         ['Shipping', 'Delivery is available across India where shown at checkout. Timelines vary by pin code and are confirmed at checkout.'],
-        ['Returns and exchanges', `If something arrives damaged or incorrect, contact ${contact} within 7 days with your order number and photos. Approved returns are refunded to the original payment method.`],
+        ['Returns and exchanges', 'We do not accept returns or exchanges. All sales are final. Please review your order carefully before placing it.'],
         ['Tracking', 'Tracking details are emailed once your order ships.'],
       ] : [
         ['Shipping', 'Delivery locations, charges, timelines, tracking, and carrier rules have not been configured.'],
-        ['Returns and exchanges', 'Eligibility, reverse-pickup arrangements, refunds, replacements, and damaged-item procedures have not been published.'],
+        ['Returns and exchanges', 'No returns, exchanges, or refunds are offered. All sales are final.'],
         ['Launch update required', 'These details must be approved and configured before checkout is enabled.'],
       ],
     },

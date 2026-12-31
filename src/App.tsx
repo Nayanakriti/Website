@@ -23,7 +23,6 @@ import {
   Trash2,
   User,
   Users,
-  Phone,
   X,
 } from 'lucide-react';
 import {

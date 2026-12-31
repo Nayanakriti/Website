@@ -654,7 +654,7 @@ function Storefront({ cart, wishlist, shopifyStatus, shopifyProfile, openCart, c
             <div className="trust-card"><ShieldCheck size={24} /><h3>Hand-finished quality</h3><p>Each piece is inspected and finished by hand before it reaches you.</p></div>
             <div className="trust-card"><Gem size={24} /><h3>Authentic materials</h3><p>Quality imitation jewellery crafted to last, with attention to every detail.</p></div>
             <div className="trust-card"><LockKeyhole size={24} /><h3>Secure checkout</h3><p>Your payment is processed securely. Taxes and delivery are confirmed at checkout.</p></div>
-            <div className="trust-card"><Mail size={24} /><h3>Customer support</h3><p>Reach out by email or Instagram about any piece before you reserve it. We are happy to help with sizing, availability, and care.</p></div>
+            <div className="trust-card"><Mail size={24} /><h3>Customer support</h3><p>Reach out by email, Instagram, or phone at +91 89216 93783 about any piece before you reserve it. We are happy to help with sizing, availability, and care.</p></div>
           </div>
         </section>
 

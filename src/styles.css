@@ -178,7 +178,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .empty-results { display: grid; justify-items: center; padding: 80px 20px; color: var(--muted); text-align: center; }
 .empty-results h3 { margin: 13px 0 0; color: var(--ink); font: 500 28px var(--serif); }
 .empty-results p { margin: 7px 0 20px; font-size: 12px; }
+.filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0 4px; color: var(--muted); font-size: 11px; }
+.filter-clear { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: var(--gold); font-size: 11px; cursor: pointer; }
+.filter-clear:hover { text-decoration: underline; }
+.product-description { margin: 7px 0 0; color: var(--muted); font-size: 10px; line-height: 1.55; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .product-footnote { display: flex; justify-content: space-between; margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--line); color: #807a6d; font-size: 9px; }
+.product-grid { gap: 34px 18px; }
+.product-card { display: flex; flex-direction: column; }
+.product-card .product-media { aspect-ratio: .79; }
+.product-card .product-meta { min-height: 62px; align-items: flex-start; }
+.product-card .product-name { display: -webkit-box; min-height: 2.3em; max-width: 100%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.product-card .product-description { flex: 1 1 auto; min-height: 3.1em; }
 .enquiry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; padding-top: 30px; }
 .enquiry-card:nth-child(1) { background: url('/card-images/enquire-by-email.png'); background-size: cover; background-position: center; }
 .enquiry-card:nth-child(2) { background: url('/card-images/enquire-on-instagram.png'); background-size: cover; background-position: center; }
